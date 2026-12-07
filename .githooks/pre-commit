@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every commit: blocks key files and Solana private keys (see check-secrets.mjs).
+# Enabled per clone with:  git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/.githooks/check-secrets.mjs"
