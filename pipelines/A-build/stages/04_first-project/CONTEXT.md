@@ -1,0 +1,28 @@
+# A·04 — First real project · Status: ⬜ NOT STARTED
+
+## Purpose
+One small, real thing another person could use, shipped with a demo and posted.
+
+## Inputs
+| File | Layer | Why |
+|---|---|---|
+| `_config/goals.md` | L3 | What counts, what doesn't |
+| `output/ideas.md` | L4 | The idea backlog |
+| `references/opportunity-vetting.md` | L3 | Only if aiming the project at a bounty or hackathon |
+
+## Process
+1. Pick one idea from `output/ideas.md` that fits about two weeks of evenings.
+2. Write a one-paragraph spec → `output/spec-<name>.md`: who it's for, what it does, what "done" looks like.
+3. Build it in `projects/03-<name>/`.
+4. Ship a demo: a live link or a 30–60 second video.
+5. Hand off to B·02 for the "shipped" post.
+
+## Outputs
+- `output/ideas.md` (backlog), `output/spec-<name>.md`
+- `projects/03-<name>/`
+
+## Verify
+- [ ] Someone else can run or use it from the README alone
+- [ ] Demo link works
+- [ ] Any outside data (fees, prices) is cited with a date
+- [ ] Posted

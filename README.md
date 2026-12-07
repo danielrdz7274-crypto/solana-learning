@@ -4,33 +4,30 @@ Learning to build on Solana, in public.
 
 Everything here runs on **devnet**: Solana's public test network, where SOL is fake and free. No real money.
 
-## Log
+## Follow along
+- **Build log:** [`logs/build-log.md`](logs/build-log.md). One line per step, including what broke.
+- **Where things stand:** [`CONTEXT.md`](CONTEXT.md).
 
-- **2026-12-06 · Day 1.** Set up a dev wallet (Phantom, devnet mode). Tried to get free test SOL: the official faucet turned me down for having too few public GitHub repos, another one is shut down, and the rest are paid or need real SOL first. So: this repo. Wrote scripts to create a code wallet, check balances and send SOL with [`@solana/kit`](https://github.com/anza-xyz/kit). Next: get devnet SOL and send my first transaction from code.
+## Projects
 
-## What's here
+| # | Project | What it does | Status |
+|---|---|---|---|
+| 01 | [devnet-basics](projects/01-devnet-basics/) | Make a code wallet, check balances, send SOL | Built; first real send waiting on devnet SOL |
 
-| Command | What it does |
-|---|---|
-| `npm run new-wallet` | Makes a throwaway wallet for the code. Its key is saved to `wallet.json`, which is never committed. |
-| `npm run balance` | Shows the code wallet's devnet balance and an Explorer link. |
-| `npm run balance -- <ADDRESS>` | Same, for any address. |
-| `npm run send -- <TO_ADDRESS> <AMOUNT>` | Sends devnet SOL from the code wallet and prints the transaction's Explorer link. |
+## How this repo is organized
 
-## Run it
+It's laid out so a person or an AI coding agent can find anything fast. Start at [`AGENTS.md`](AGENTS.md).
 
-```bash
-git clone https://github.com/danielrdz7274-crypto/solana-learning.git
-cd solana-learning
-npm install
-npm run new-wallet
-npm run balance
+```
+AGENTS.md / CONTEXT.md   where am I / where do I go
+_config/                 goals, constraints, voice
+references/              Solana basics, safety, devnet SOL, library notes, opportunities
+pipelines/               the plan as numbered stages: A-build (learn by shipping), B-public (profiles, posts)
+projects/                the code, one folder per project
+logs/                    build log, decisions
 ```
 
-Tested on Node.js 24.
-
 ## Safety
-
-- `wallet.json` holds a private key. `.gitignore` keeps it off GitHub. Never commit keys: bots scan public repos for them around the clock.
-- The code wallet is separate from my Phantom wallet. A bug in code can't touch Phantom.
+- Private keys never go in this repo. `.gitignore` blocks `wallet.json` and other key files: bots scan public repos for them around the clock.
+- Code wallets are separate from my Phantom wallet, so a bug in code can't touch it.
 - Devnet only.
