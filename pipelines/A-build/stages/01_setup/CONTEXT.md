@@ -18,7 +18,7 @@ A safe dev environment: a dev-only wallet on devnet, some devnet SOL, and the to
 - [x] Account 1 and Account 2 in Phantom
 - [x] Node.js 24, git, GitHub CLI
 - [x] Get devnet SOL into Account 1 (official faucet worked on 2026-12-07 after the repo went public; the second request funded the code wallet)
-- [ ] Send 0.5 SOL Account 1 → Account 2 in Phantom; find it on Explorer (Devnet); screenshot for a post
+- [x] Send 0.5 SOL Account 1 → Account 2 in Phantom; find it on Explorer (Devnet); screenshot for a post (2026-12-07, signature in `output/setup-notes.md`)
 - [ ] Connect Claude Code to Solana's official AI tools: follow solana.com/docs/tools/ai (the page was rate-limited on 2026-12-06; read it live, don't guess the commands)
 - [ ] Later, before local program work in A·03: WSL + Solana CLI + Anchor via solana.com/docs/intro/installation
 
@@ -27,5 +27,5 @@ A safe dev environment: a dev-only wallet on devnet, some devnet SOL, and the to
 
 ## Verify
 - [ ] No seed phrase or key anywhere in the repo
-- [ ] Explorer (Devnet) shows the Account 1 → Account 2 transaction
+- [x] Explorer (Devnet) shows the Account 1 → Account 2 transaction
 - [ ] `setup-notes.md` updated

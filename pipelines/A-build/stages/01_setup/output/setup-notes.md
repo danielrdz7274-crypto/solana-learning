@@ -14,8 +14,8 @@
 ## Addresses (public, safe to share)
 | Wallet | Address | Devnet balance |
 |---|---|---|
-| Phantom Account 1 | `DbNw…XuNh` (full address in Phantom) | Funded 2026-12-07 from the official faucet (owner confirmed in Phantom) |
-| Phantom Account 2 | in Phantom | 0 |
+| Phantom Account 1 | `DbNwXqyhfnbRvcPyVrb18a7y8sLsttpcz91LZwvnXuNh` | 0.499920066 SOL (1 SOL from the faucet, minus 0.5 sent and the fee; checked on-chain 2026-12-07) |
+| Phantom Account 2 | `A3Z18faoUeNkLMeaLmrJi1G6Z1p9Y3qVvEaxQyExxAk7` | 0.5 SOL (checked on-chain 2026-12-07) |
 | Code wallet (`projects/01-devnet-basics/wallet.json`) | `9BwofMiLKZEvnQjKxjda4NrFJpHcH3K66RTLSBaWgjQk` | 1 SOL (checked on-chain with `npm run balance`, 2026-12-07) |
 
 ## What happened getting SOL
@@ -23,3 +23,10 @@
 - 2026-12-06 · solfaucet.com: error 410, faucet closed.
 - 2026-12-07 · Made the repo public, retried faucet.solana.com: **both requests worked**. Request 1 → Phantom Account 1, request 2 → code wallet.
 - Details and other options: `references/devnet-sol.md`.
+
+## First transaction (Phantom, 2026-12-07)
+- 0.5 SOL, Account 1 → Account 2. Status: success, finalized. Slot 530623855, 23:13:45 UTC.
+- Signature: `5MyNKc8KSYEJNnteLHVczQYeQDRSbYnyLeX8HVZxXapXkwE7TopU376fYwXvPFfXLuQcZGs84tM8CuauhTWQeDLu`
+- [View on Solana Explorer (devnet)](https://explorer.solana.com/tx/5MyNKc8KSYEJNnteLHVczQYeQDRSbYnyLeX8HVZxXapXkwE7TopU376fYwXvPFfXLuQcZGs84tM8CuauhTWQeDLu?cluster=devnet)
+- Fee: 0.000079934 SOL. That's the 0.000005 base fee plus about 0.000075 of "priority fee", which Phantom added on its own (two Compute Budget instructions before the transfer).
+- Solscan showed "$29.68" next to it. That's the **mainnet** price; devnet SOL is worth $0. Don't quote a dollar figure in posts.

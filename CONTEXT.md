@@ -1,19 +1,19 @@
 # CONTEXT.md — Layer 1: Where do I go?
 
-_Last updated: 2026-12-07 (devnet SOL received: Phantom Account 1 and the code wallet funded from the official faucet). Update this board at the end of every stage step._
+_Last updated: 2026-12-07 (devnet SOL received; first Phantom send and first send from code both done and checked on-chain). Update this board at the end of every stage step._
 
 ## Next 3 actions
-1. **Finish step 1:** send 0.5 SOL Phantom Account 1 → Account 2, find it on Explorer, screenshot it.
-2. **First send from code:** the code wallet holds 1 SOL, so run `npm run send` in `projects/01-devnet-basics/` and record the signature.
-3. **Rework the Day 1 post:** the draft asks for devnet SOL, which is no longer needed. Reframe it as "rejected for 0 repos → made repo #1 → faucet worked".
+1. **Write and post the first post (B·02):** rejected for 0 repos → made repo #1 → faucet worked → first transaction by hand and from code. Hook: the code send cost 16× less in fees than Phantom's. Use the screenshots; no dollar figures.
+2. **Connect Claude Code to Solana's AI tools** (last open item in A·01): read solana.com/docs/tools/ai live.
+3. **Start A·03:** the official Quick Start in Solana Playground (first on-chain program).
 
 ## Status board
 
 ### Pipeline A — Build (learn by shipping)
 | Stage | Status | Next action |
 |---|---|---|
-| 01_setup | 🟡 IN PROGRESS (devnet SOL received) | Phantom-to-Phantom send; connect Claude Code to Solana's AI tools |
-| 02_first-transactions | 🟡 IN PROGRESS (code wallet funded with 1 SOL, real send untested) | Run the first real send, record the signature |
+| 01_setup | 🟡 IN PROGRESS (SOL received; first Phantom send done) | Connect Claude Code to Solana's AI tools |
+| 02_first-transactions | 🟡 IN PROGRESS (first real send done; post pending) | Hand off to B·02: the "first transaction from code" post |
 | 03_first-program | ⬜ NOT STARTED | Official Quick Start in Solana Playground |
 | 04_first-project | ⬜ NOT STARTED | Pick one idea from `output/ideas.md` |
 | 05_compete | ⬜ NOT STARTED | Watch the Agentic Payments hackathon; re-check opportunities before picking one |
@@ -22,7 +22,7 @@ _Last updated: 2026-12-07 (devnet SOL received: Phantom Account 1 and the code w
 | Stage | Status | Next action |
 |---|---|---|
 | 01_profiles | ⬜ NOT STARTED | X bio + GitHub link; pin this repo on GitHub |
-| 02_posts | 🟡 IN PROGRESS | Day 1 draft is outdated (it asks for SOL we now have): reframe as a win, then owner posts it |
+| 02_posts | 🟡 IN PROGRESS | Day 1 draft is outdated (it asks for SOL we now have). Rewrite as one post covering the faucet story and both sends, then owner posts it |
 
 ## Routing — what are you trying to do?
 | If the task is… | Go to |
