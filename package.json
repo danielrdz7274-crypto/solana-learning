@@ -1,0 +1,16 @@
+{
+  "name": "solana-learning",
+  "version": "0.1.0",
+  "description": "Learning to build on Solana, in public. Devnet only.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "new-wallet": "node new-wallet.js",
+    "balance": "node balance.js",
+    "send": "node send.js"
+  },
+  "dependencies": {
+    "@solana-program/system": "^0.16.0",
+    "@solana/kit": "^8.6.0"
+  }
+}

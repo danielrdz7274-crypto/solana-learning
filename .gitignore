@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Wallet keys: NEVER commit these. Bots scan GitHub for them 24/7.
+wallet.json
+*-keypair.json
+*.key
+
+# Secrets
+.env
+.env.*
