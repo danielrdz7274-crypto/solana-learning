@@ -1,4 +1,4 @@
-# A·01 — Setup · Status: 🟡 IN PROGRESS (blocked: no devnet SOL)
+# A·01 — Setup · Status: 🟡 IN PROGRESS (devnet SOL received 2026-12-07)
 
 ## Purpose
 A safe dev environment: a dev-only wallet on devnet, some devnet SOL, and the tools to build.
@@ -17,7 +17,7 @@ A safe dev environment: a dev-only wallet on devnet, some devnet SOL, and the to
 - [x] Phantom Testnet Mode → **Solana Devnet** (not Testnet)
 - [x] Account 1 and Account 2 in Phantom
 - [x] Node.js 24, git, GitHub CLI
-- [ ] Get devnet SOL into Account 1 (retry the official faucet now that there's a public repo, or ask a person)
+- [x] Get devnet SOL into Account 1 (official faucet worked on 2026-12-07 after the repo went public; the second request funded the code wallet)
 - [ ] Send 0.5 SOL Account 1 → Account 2 in Phantom; find it on Explorer (Devnet); screenshot for a post
 - [ ] Connect Claude Code to Solana's official AI tools: follow solana.com/docs/tools/ai (the page was rate-limited on 2026-12-06; read it live, don't guess the commands)
 - [ ] Later, before local program work in A·03: WSL + Solana CLI + Anchor via solana.com/docs/intro/installation
