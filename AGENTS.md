@@ -21,7 +21,7 @@ Learn to build on Solana by **shipping small things and posting each one**, so t
 - **Keys are untouchable.** Never read, print, copy or commit `wallet.json` or any key file. Never ask for a seed or recovery phrase. Full rules: `references/safety.md`.
 - **This repo is public.** No employer or client information, no personal finances, no personal contact details. The owner's career planning lives in a separate private workspace: never copy anything from it here.
 - **Truth over polish.** Logs, READMEs and post drafts say what actually happened, including what broke. No inflated numbers.
-- **Verify before recommending.** Faucets, bounties, hackathons and library APIs change. Check the live page or the installed package first, and date what you record.
+- **Verify before recommending.** Faucets, bounties, hackathons and library APIs change. Check the live page or the installed package first, and date what you record. For Solana docs and APIs, use the Solana MCP server (`solana-mcp-server`, from `.mcp.json`) when it's connected. If solana.com rate-limits page fetches, read the page's source in the `solana-foundation/solana-com` GitHub repo (`apps/docs/content/docs/en/…`).
 - **Self-audit checkpoint** after every multi-step phase: on task? on scope? what's next? (the owner's standing preference)
 
 ## Edit-source rule (ICM §6.3)
@@ -39,4 +39,7 @@ pipelines/B-public/stages/0N_*/   L2 contract + L4 output: profiles and posts
 projects/NN-name/    L4  code: one self-contained folder per project
 logs/                build log, decisions, edit-source log
 .kiro/steering/      L3 injection for Kiro (safety always on)
+.githooks/           pre-commit key check (enable per clone: git config core.hooksPath .githooks)
+.mcp.json            Solana MCP server for Claude Code (live Solana docs; no key, no wallet access)
+.claude/skills/solana-dev/   official Solana skill, a pinned copy (MIT); see logs/decisions.md D9
 ```

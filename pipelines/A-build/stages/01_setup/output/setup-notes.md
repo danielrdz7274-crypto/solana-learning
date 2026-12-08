@@ -9,7 +9,7 @@
 | Browser | Edge, separate dev profile (not synced) |
 | Wallet | Phantom, dev-only, Testnet Mode → Solana Devnet |
 | Solana CLI, Rust, Anchor, WSL | Not installed yet (needed for A·03 local work) |
-| Claude Code ↔ Solana AI tools | Not connected yet |
+| Claude Code ↔ Solana AI tools | Set up 2026-12-07. **MCP server:** `.mcp.json` → `solana-mcp-server` at https://mcp.solana.com/mcp (HTTP, no API key). A handshake check returned "solana-mcp" v2.0.0 with 5 read-only tools: Solana_Documentation_Search, Solana_Expert__Ask_For_Help, get_documentation, list_sections, program_autofixer. It loads in the next Claude Code session after the owner approves it. **Skill:** `solana-foundation/solana-dev-skill` v2.9.0 (commit a21c280), copied to `.claude/skills/solana-dev/` with its MIT license; the `npx skills` installer wasn't run. The `claude` CLI isn't on PATH (VS Code extension only), so `.mcp.json` is used instead of `claude mcp add`. |
 
 ## Addresses (public, safe to share)
 | Wallet | Address | Devnet balance |
