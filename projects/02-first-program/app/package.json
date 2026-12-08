@@ -1,0 +1,31 @@
+{
+  "name": "counter-app",
+  "version": "0.1.0",
+  "description": "One-page web app for the A·03 counter program on Solana devnet. Phantom signs every transaction.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "codegen": "node scripts/codegen.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solana/kit": "8.6.0",
+    "@solana/kit-plugin-rpc": "0.23.0",
+    "@solana/kit-plugin-wallet": "0.23.0",
+    "@solana/react": "8.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@codama/nodes-from-anchor": "1.5.6",
+    "@codama/renderers-js": "2.9.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "codama": "1.11.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}
