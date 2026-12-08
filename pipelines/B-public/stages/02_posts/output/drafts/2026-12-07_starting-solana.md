@@ -1,4 +1,4 @@
-# Starting post · type: Starting (+ receipt) · status: posted on X 2026-12-07 (LinkedIn version not posted)
+# Starting post · type: Starting (+ receipt) · status: posted on X and LinkedIn, 2026-12-07
 
 ## X
 Decided to stop overthinking it and practice coding in something I'm into: crypto. Starting with Solana.
@@ -12,9 +12,11 @@ Phantom adds a priority fee on its own. My script doesn't.
 github.com/danielrdz7274-crypto/solana-learning
 
 ## LinkedIn
-I decided to stop overthinking it and practice coding in something I'm actually interested in: crypto. Partly to keep sharpening my skills, mostly to understand how the industry works from the inside.
+_Framing: "AI and blockchain", not "crypto" (owner's call, 2026-12-07). AI appears only as a stated interest and the next step; nothing claims AI work that isn't in the build log yet._
 
-I'm starting with Solana, on devnet (its free test network, so no real money).
+I decided to stop overthinking it and practice coding in two areas I'm genuinely interested in: AI and blockchain. Partly to keep sharpening my skills, mostly to understand how the technology works from the inside.
+
+I'm starting with Solana, on devnet (its free test network, so no real money is involved).
 
 First steps: a wallet, some test SOL, and sending it two ways. Once by hand in the Phantom wallet app, once from a small JavaScript script I wrote.
 
@@ -23,6 +25,8 @@ One thing stood out right away. The fees:
 • My script: 0.000005 SOL
 
 Same kind of transfer, but Phantom adds a "priority fee" on its own, a small tip so the network processes it faster. My script only paid the base fee. Small detail, but you only notice it when you build the thing yourself.
+
+Next up: connecting my AI coding tools to Solana's, then writing my first on-chain program.
 
 Everything goes in a public repo, including what breaks:
 github.com/danielrdz7274-crypto/solana-learning
