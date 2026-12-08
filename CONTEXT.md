@@ -1,11 +1,11 @@
 # CONTEXT.md — Layer 1: Where do I go?
 
-_Last updated: 2026-12-07 (devnet SOL received; first Phantom send and first send from code both done and checked on-chain). Update this board at the end of every stage step._
+_Last updated: 2026-12-07 (first Phantom send and first send from code done and checked on-chain; first post live on X). Update this board at the end of every stage step._
 
 ## Next 3 actions
-1. **Write and post the first post (B·02):** rejected for 0 repos → made repo #1 → faucet worked → first transaction by hand and from code. Hook: the code send cost 16× less in fees than Phantom's. Use the screenshots; no dollar figures.
-2. **Connect Claude Code to Solana's AI tools** (last open item in A·01): read solana.com/docs/tools/ai live.
-3. **Start A·03:** the official Quick Start in Solana Playground (first on-chain program).
+1. **Connect Claude Code to Solana's AI tools** (last open item in A·01): read solana.com/docs/tools/ai live.
+2. **Start A·03:** the official Quick Start in Solana Playground (first on-chain program).
+3. **B·01 profiles:** add the GitHub repo link to the X bio and pin the repo on GitHub. (Whether to cross-post to LinkedIn is decided in the owner's private career workspace, not here.)
 
 ## Status board
 
@@ -22,7 +22,7 @@ _Last updated: 2026-12-07 (devnet SOL received; first Phantom send and first sen
 | Stage | Status | Next action |
 |---|---|---|
 | 01_profiles | ⬜ NOT STARTED | X bio + GitHub link; pin this repo on GitHub |
-| 02_posts | 🟡 IN PROGRESS | Day 1 draft is outdated (it asks for SOL we now have). Rewrite as one post covering the faucet story and both sends, then owner posts it |
+| 02_posts | 🟡 IN PROGRESS (first post live on X, 2026-12-07) | Next post at the next milestone in the build log (e.g. first on-chain program) |
 
 ## Routing — what are you trying to do?
 | If the task is… | Go to |
