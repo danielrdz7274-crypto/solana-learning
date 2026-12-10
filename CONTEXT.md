@@ -1,11 +1,11 @@
 # CONTEXT.md — Layer 1: Where do I go?
 
-_Last updated: 2026-12-08 (A·03 **done**: the counter program on devnet, `HVNL85dui272LRjV1mKmyaMMHFs8VhiJ4iRy7XKBd1fa`, is now called from a one-page web app. Phantom created the counter and pressed +1, count 1/10). Update this board at the end of every stage step._
+_Last updated: 2026-12-08 (A·04 **started**: idea picked, "agent with a spending limit", SOL on devnet. Research before the spec is in `pipelines/A-build/stages/04_first-project/output/`. The owner skipped the counter post: too small to post). Update this board at the end of every stage step._
 
 ## Next 3 actions
-1. **B·02 post:** "my first Solana program, deployed and called from the browser", with what broke (Playground blocked by SIMD-0500, the 42-minute build, the dev-server crash). Receipts are in `pipelines/A-build/stages/03_first-program/output/notes.md`.
+1. **A·04:** read the research report, then write the one-paragraph spec (`output/spec-<name>.md`).
 2. **B·01 profiles:** add the GitHub repo link to the X bio and pin the repo on GitHub.
-3. **A·04:** pick one idea from `output/ideas.md`.
+3. **B·02 post:** the first real project (A·04), once there's a demo.
 
 ## Status board
 
@@ -14,15 +14,15 @@ _Last updated: 2026-12-08 (A·03 **done**: the counter program on devnet, `HVNL8
 |---|---|---|
 | 01_setup | ✅ DONE (2026-12-07) | (WSL + Solana CLI moved to A·03 step 2) |
 | 02_first-transactions | 🟡 IN PROGRESS (first real send done; post pending) | Hand off to B·02: the "first transaction from code" post |
-| 03_first-program | ✅ DONE (2026-12-08) | Hand off to B·02: the "first program" post |
-| 04_first-project | ⬜ NOT STARTED | Pick one idea from `output/ideas.md` |
+| 03_first-program | ✅ DONE (2026-12-08) | None (post skipped by the owner's choice) |
+| 04_first-project | 🟡 IN PROGRESS (idea: agent with a spending limit; research running) | Read the research report, then write the spec |
 | 05_compete | ⬜ NOT STARTED | Watch the Agentic Payments hackathon; re-check opportunities before picking one |
 
 ### Pipeline B — Public (the billboard that points to the warehouse)
 | Stage | Status | Next action |
 |---|---|---|
 | 01_profiles | ⬜ NOT STARTED | X bio + GitHub link; pin this repo on GitHub |
-| 02_posts | 🟡 IN PROGRESS (first post live on X, 2026-12-07) | Next post: the first program, deployed and called from the browser (A·03 done) |
+| 02_posts | 🟡 IN PROGRESS (first post live on X, 2026-12-07) | Next post: the first real project (A·04), once it has a demo |
 
 ## Routing — what are you trying to do?
 | If the task is… | Go to |

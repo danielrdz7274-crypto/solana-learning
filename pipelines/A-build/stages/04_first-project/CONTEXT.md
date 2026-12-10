@@ -1,4 +1,4 @@
-# A·04 — First real project · Status: ⬜ NOT STARTED
+# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-08: step 1 picked "agent with a spending limit", SOL on devnet; research before the spec in `output/reports/`)
 
 ## Purpose
 One small, real thing another person could use, shipped with a demo and posted.
@@ -19,6 +19,7 @@ One small, real thing another person could use, shipped with a demo and posted.
 
 ## Outputs
 - `output/ideas.md` (backlog), `output/spec-<name>.md`
+- `output/research_notes/<title>/` and `output/reports/<title>.md`: research before the spec (optional, dated and sourced)
 - `projects/03-<name>/`
 
 ## Verify
