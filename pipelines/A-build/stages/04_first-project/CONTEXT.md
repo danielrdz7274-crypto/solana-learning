@@ -1,4 +1,4 @@
-# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-08: step 1 picked "agent with a spending limit", SOL on devnet; research before the spec in `output/reports/`)
+# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-10: step 2, spec drafted in `output/spec-agent-with-a-wallet.md`, waiting for the owner's review)
 
 ## Purpose
 One small, real thing another person could use, shipped with a demo and posted.

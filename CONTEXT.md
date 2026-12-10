@@ -1,9 +1,9 @@
 # CONTEXT.md — Layer 1: Where do I go?
 
-_Last updated: 2026-12-08 (A·04 **started**: idea picked, "agent with a spending limit", SOL on devnet. Research before the spec is in `pipelines/A-build/stages/04_first-project/output/`. The owner skipped the counter post: too small to post). Update this board at the end of every stage step._
+_Last updated: 2026-12-10 (A·04: the spec for "an agent with a wallet" is drafted and waits for the owner's review. Scope: the program plus attack replays, then a real AI and one screen; shown in a video. SOL on devnet. The research is in `pipelines/A-build/stages/04_first-project/output/`). Update this board at the end of every stage step._
 
 ## Next 3 actions
-1. **A·04:** read the research report, then write the one-paragraph spec (`output/spec-<name>.md`).
+1. **A·04:** the owner reviews the spec draft, `pipelines/A-build/stages/04_first-project/output/spec-agent-with-a-wallet.md`. Nothing gets built until it's approved.
 2. **B·01 profiles:** add the GitHub repo link to the X bio and pin the repo on GitHub.
 3. **B·02 post:** the first real project (A·04), once there's a demo.
 
@@ -15,7 +15,7 @@ _Last updated: 2026-12-08 (A·04 **started**: idea picked, "agent with a spendin
 | 01_setup | ✅ DONE (2026-12-07) | (WSL + Solana CLI moved to A·03 step 2) |
 | 02_first-transactions | 🟡 IN PROGRESS (first real send done; post pending) | Hand off to B·02: the "first transaction from code" post |
 | 03_first-program | ✅ DONE (2026-12-08) | None (post skipped by the owner's choice) |
-| 04_first-project | 🟡 IN PROGRESS (idea: agent with a spending limit; research running) | Read the research report, then write the spec |
+| 04_first-project | 🟡 IN PROGRESS ("an agent with a wallet": research done, spec drafted 2026-12-10) | Owner reviews the spec draft; then build in `projects/03-agent-with-a-wallet/` |
 | 05_compete | ⬜ NOT STARTED | Watch the Agentic Payments hackathon; re-check opportunities before picking one |
 
 ### Pipeline B — Public (the billboard that points to the warehouse)
