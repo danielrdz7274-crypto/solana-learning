@@ -1,6 +1,6 @@
 # Spec: an agent with a wallet
 
-_Status: **draft**, written 2026-12-10, waiting for the owner's review. Nothing gets built until the owner says this is right._
+_Status: **approved by the owner on 2026-12-10.** Build plan: [plan-agent-with-a-wallet.md](plan-agent-with-a-wallet.md)._
 _Based on the research in [reports/Agent spending limits on Solana.md](reports/Agent%20spending%20limits%20on%20Solana.md) (sources dated 2026-12-08)._
 
 ## The spec in one paragraph

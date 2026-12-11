@@ -1,4 +1,4 @@
-# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-10: step 2, spec drafted in `output/spec-agent-with-a-wallet.md`, waiting for the owner's review)
+# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-10: spec approved; step 3, the build: phase 1 of 5 done, the program with 52 passing tests, audited and verified. Plan: `output/plan-agent-with-a-wallet.md`)
 
 ## Purpose
 One small, real thing another person could use, shipped with a demo and posted.
@@ -18,7 +18,7 @@ One small, real thing another person could use, shipped with a demo and posted.
 5. Hand off to B·02 for the "shipped" post.
 
 ## Outputs
-- `output/ideas.md` (backlog), `output/spec-<name>.md`
+- `output/ideas.md` (backlog), `output/spec-<name>.md`, `output/plan-<name>.md` (build plan, by phase)
 - `output/research_notes/<title>/` and `output/reports/<title>.md`: research before the spec (optional, dated and sourced)
 - `projects/03-<name>/`
 
