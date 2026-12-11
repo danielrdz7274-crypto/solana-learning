@@ -1,0 +1,37 @@
+{
+  "name": "agent-wallet-owner-page",
+  "version": "0.1.0",
+  "description": "Owner page for the A·04 agent_wallet program on Solana devnet. Phantom signs every transaction.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "codegen": "node scripts/codegen.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p smoke/tsconfig.json",
+    "smoke": "node scripts/smoke-setup.mjs && vite build --ssr smoke/smoke.ts --outDir .local/smoke-build --emptyOutDir --logLevel warn && node scripts/smoke-run.mjs",
+    "devnet-check": "vite build --ssr smoke/devnet-check.ts --outDir .local/devnet-check-build --emptyOutDir --logLevel warn && node .local/devnet-check-build/devnet-check.js"
+  },
+  "dependencies": {
+    "@solana-program/system": "0.16.0",
+    "@solana/kit": "8.6.0",
+    "@solana/kit-plugin-rpc": "0.23.0",
+    "@solana/kit-plugin-wallet": "0.23.0",
+    "@solana/react": "8.6.0",
+    "@solana/sysvars": "8.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@codama/nodes-from-anchor": "1.5.6",
+    "@codama/renderers-js": "2.9.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "codama": "1.11.0",
+    "litesvm": "1.6.4",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

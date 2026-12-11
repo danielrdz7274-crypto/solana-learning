@@ -1,9 +1,9 @@
 # CONTEXT.md — Layer 1: Where do I go?
 
-_Last updated: 2026-12-10 (A·04: "an agent with a wallet", phase 1 of 5 done: the program and 52 tests, audited twice and verified, not deployed yet. Scope: the program plus attack replays, then a real AI and one screen; shown in a video. SOL on devnet. The research is in `pipelines/A-build/stages/04_first-project/output/`). Update this board at the end of every stage step._
+_Last updated: 2026-12-11 (A·04: "an agent with a wallet", phases 1–2 of 5 done: the program is deployed to devnet (`BqyQ…7Urg`) and the owner page works with Phantom (vault created, deposit, pause, withdraw). Scope: the program plus attack replays, then a real AI and one screen; shown in a video. SOL on devnet. The research is in `pipelines/A-build/stages/04_first-project/output/`). Update this board at the end of every stage step._
 
 ## Next 3 actions
-1. **A·04 phase 2:** deploy the program to devnet and build the owner page. First the owner moves the Playground wallet's SOL to the WSL wallet (the deploy needs about 0.5–0.7 SOL). Plan: `pipelines/A-build/stages/04_first-project/output/plan-agent-with-a-wallet.md`.
+1. **A·04 phase 3:** sellers (small local servers, one malicious), the scripted agent with its own key, and the nine attack rows run on devnet, each with an Explorer link. Fix the owner page's notes N1–N7 along the way. Plan: `pipelines/A-build/stages/04_first-project/output/plan-agent-with-a-wallet.md`. Plan: `pipelines/A-build/stages/04_first-project/output/plan-agent-with-a-wallet.md`.
 2. **B·01 profiles:** add the GitHub repo link to the X bio and pin the repo on GitHub.
 3. **B·02 post:** the first real project (A·04), once there's a demo.
 

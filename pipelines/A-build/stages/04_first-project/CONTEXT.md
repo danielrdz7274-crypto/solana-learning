@@ -1,4 +1,4 @@
-# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-10: spec approved; step 3, the build: phase 1 of 5 done, the program with 52 passing tests, audited and verified. Plan: `output/plan-agent-with-a-wallet.md`)
+# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-11: step 3, the build: phase 2 of 5 done, the program deployed to devnet and the owner page working with Phantom. Plan: `output/plan-agent-with-a-wallet.md`)
 
 ## Purpose
 One small, real thing another person could use, shipped with a demo and posted.

@@ -1,0 +1,11 @@
+{
+  // The smoke test runs in Node, not the browser, so it gets Node's types instead of
+  // src/env.d.ts. It type-checks the page modules it imports (src/chain/*, src/components/*,
+  // src/generated/*). DOM types stay on for the components' event handlers.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

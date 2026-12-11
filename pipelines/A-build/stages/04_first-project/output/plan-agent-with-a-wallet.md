@@ -1,6 +1,6 @@
 # Build plan: an agent with a wallet
 
-_Status: **approved 2026-12-10. Phase 1 done 2026-12-10.** Spec: [spec-agent-with-a-wallet.md](spec-agent-with-a-wallet.md)._
+_Status: **approved 2026-12-10. Phase 1 done 2026-12-10. Phase 2 done 2026-12-11.** Spec: [spec-agent-with-a-wallet.md](spec-agent-with-a-wallet.md)._
 
 ## The shape of the build
 
@@ -61,6 +61,8 @@ The deploy may need 0.5–0.7 SOL, which is an estimate, so the WSL wallet is sh
 **The owner page:** a one-page web app with the same stack as the A·03 counter app, and the client generated from the program's IDL. Buttons: create vault, set rules, approve sellers, deposit, send fee money to the agent, pause, withdraw.
 
 **Check before moving on:** the owner creates the vault in Phantom on devnet, deposits, pauses and withdraws. All of it shows on Explorer.
+
+> **✅ Done 2026-12-11.** Deployed for 0.4953 SOL (estimate about 0.50) after the owner moved 0.54 SOL from the Playground wallet. The owner page (`projects/03-agent-with-a-wallet/app/`) was built by a subagent, audited by two others (security: 1 medium, 4 low; conformance: no mismatches with the program, but 6 of 14 deliberate breaks slipped past the tests), fixed (all 16 items), and verified: **PASS WITH NOTES**, 190 unit + 92 end-to-end checks, re-run by the orchestrator. Then the owner signed in Phantom: create vault, deposit 0.05, pause, unpause, withdraw 0.02, all confirmed on devnet (links in the project README). Seven P3/P4 notes (N1–N7) are deferred to phase 3; the worst is a false "rules changed while you were editing" warning after the owner's own rule change. Reports: [`phase2/`](phase2/).
 
 ## Phase 3: sellers, the scripted agent, the receipts
 

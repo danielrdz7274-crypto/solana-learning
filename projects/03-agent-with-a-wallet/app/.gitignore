@@ -1,0 +1,7 @@
+node_modules
+dist
+.env*
+# Local-only files: the copied program binary (*.so), the Linux LiteSVM binary
+# and the smoke-test bundle. Never committed.
+.local
+*.so
