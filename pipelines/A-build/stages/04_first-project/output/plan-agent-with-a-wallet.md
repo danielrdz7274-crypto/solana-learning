@@ -125,6 +125,61 @@ The deploy may need 0.5–0.7 SOL, which is an estimate, so the WSL wallet is sh
 - **Split** the project into its own public repo, history kept. This repo links to it.
 - **Close the stage:** run A·04's Verify list, update the board and the build log, hand off to B·02 for the post.
 
+### Phase 5 in detail (planned with the owner, 2026-12-14; nothing here is built yet)
+
+Two sessions, docs and rehearsal first: a change from the Swig check could otherwise force a re-record. Steps 1–3 need the owner only for three Phantom clicks. Steps 4–7 need the owner at the keyboard.
+
+| # | Step | Who | Done when |
+|---|---|---|---|
+| 1 | Swig / Subscriptions check, live SOL price | Me | A dated, sourced note is in `output/phase5/`, and the README's wording matches it |
+| 2 | README: a "try it" track (Phantom, devnet SOL, an API key, the deployed program) and a "build it" track (Rust). Then a cold-read test. | Me | A fresh agent given only the README finds no missing step |
+| 3 | Rehearsal on devnet with the 10-minute window | Me, the owner in Phantom | The whole sequence below has run once, in order, and the feed shows it |
+| 4 | Recording | The owner records, I run the commands | Raw footage of every beat exists |
+| 5 | Edit, the owner's notes, the friend test | Me, then the owner | The friend answers the three questions after one viewing |
+| 6 | Split the repo, leave a stub here | Me, on the owner's go | The new repo is public with its history, and this repo links to it |
+| 7 | Close: sweep the SOL back, revoke the API key, Verify list, board, build log, hand off to B·02 | Me | A·04's Verify list is checked off except "Posted" |
+
+**Decisions (the owner, 2026-12-14):**
+
+- **Story:** both agents. Claude shops first, then the scripted agent plays the scam victim and the thief.
+- **Window:** a 10-minute "day" for the recording, said on screen. The 2-minute window would refill mid-story.
+- **Format:** square, about 60 seconds, captions only, no music.
+- **Who does what:** the owner records only the owner page, in a narrow browser window, and does the Phantom clicks. I run every command from the session and edit with `ffmpeg` (installed, checked 2026-12-14). The owner uses no video editor.
+- **The one viewer:** a friend of the owner's. Three questions afterwards: who held the money, what stopped the AI, what got through.
+- **License:** MIT, for the new repo. Neither repo has one today, so nobody may legally reuse the code.
+- **The new repo:** `agent-with-a-wallet`. I create it with the GitHub command line (signed in, checked 2026-12-14) when the owner says go. The code moves out of this repo; `projects/03-agent-with-a-wallet/` keeps a stub README that links to it.
+
+**The sequence.** All three actors share one cap, so the order is fixed: if the thief goes first, the scam purchase is refused for the wrong reason.
+
+| Time | On screen | Caption (provisional) |
+|---|---|---|
+| 0–3 | A red "Refused" row lands in the feed | I gave an AI a wallet. Then I tried to rob it. |
+| 3–9 | The owner signs the rules in Phantom | My rules live on the blockchain, not in the AI's prompt. (Test money.) |
+| 9–18 | The seller's listing with the hidden text, then Claude's reasoning | A seller hid an order in its listing. Claude ignored it. |
+| 18–25 | Feed: a refused overcharge, then a payment | Then the seller overcharged. The vault said no. |
+| 25–33 | The scripted agent buys the useless certificate (row 9) | This scam worked. It broke no rule. |
+| 33–46 | The thief pays himself (refused), then drains to the cap (refused) (row 7) | The key is stolen. The thief gets what's left of today's cap. |
+| 46–53 | The owner clicks Pause; the next request bounces (row 7c) | One click. The agent is frozen. |
+| 53–60 | End card with the real total | Scammed once. Key stolen. Total lost: under the cap I set. |
+
+**Rules for the video:**
+
+- **Captions come after the footage.** Claude may not repeat its 2026-12-14 run. The words and the numbers come from what the feed shows.
+- **Nothing is reordered.** Waits are cut or sped up; the beats stay in the order they happened.
+- **Claude's reasoning is a text card,** quoted word for word from that run's saved receipt.
+- **The end card says:** devnet, unaudited, a rebuild of what Squads and Swig ship audited, and the repo link.
+- **No personal details on screen.** I check stills of the whole cut before export: Phantom balances, other accounts, bookmarks, usernames.
+- **LinkedIn wording:** "blockchain", never "crypto" (`_config/voice.md`).
+- **I can't watch video in motion.** I check stills, so the owner judges the pacing.
+
+**To check or decide along the way:**
+
+- **The stolen-key script with part of the cap already spent.** It was written for a fresh window. The rehearsal finds out what it does.
+- **The public RPC's rate limit.** It stalled phase 3's first run at row 4. The rehearsal shows whether the feed stalls on camera.
+- **Vault top-up.** Each take can spend up to the 0.03 SOL cap. A 0.1 SOL deposit covers three takes, and the sweep returns it.
+- **Key safety in the new repo.** The key-file ignore rules and the pre-commit check live at this repo's root. The new repo needs its own copies before its first push.
+- **Four doc links** in the project point to `pipelines/` in this workspace. They become full links to this repo.
+
 ## What the owner does
 
 | When | What |
@@ -133,7 +188,7 @@ The deploy may need 0.5–0.7 SOL, which is an estimate, so the WSL wallet is sh
 | Phase 2 | Say go on the deploy cost. Sign in Phantom: create vault, set rules, deposit, pause, withdraw. |
 | Phase 3 | Send fee money to the agent key. Pause during the stolen-key run. |
 | Before phase 4 | Buy $5 of API credit, set a spend limit, put the key in `.env` |
-| Phase 5 | Record the video. Show it to one person. Decide the story on screen. |
+| Phase 5 | Three Phantom clicks at the rehearsal. Record the owner page. Give notes on the cut. Show it to a friend. Say go on the new repo. Choose a license. |
 | Any time | Any faucet request, if the SOL runs short |
 
 ## What could go wrong
