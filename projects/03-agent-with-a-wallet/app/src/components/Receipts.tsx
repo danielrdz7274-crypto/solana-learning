@@ -7,6 +7,7 @@ const STATUS_TEXT: Record<Receipt['status'], string | null> = {
   unconfirmed: 'Sent, not confirmed yet: checking devnet… (check Explorer before sending it again)',
   failed: 'Refused on-chain: nothing moved, only the network fee was charged',
   expired: 'Didn’t go through (expired before it landed): nothing moved',
+  unknown: 'Not confirmed, and the page stopped checking: open it on Explorer to see what happened',
 };
 
 export function Receipts({ receipts, onClear }: { receipts: Receipt[]; onClear: () => void }) {
@@ -22,7 +23,7 @@ export function Receipts({ receipts, onClear }: { receipts: Receipt[]; onClear: 
               <li key={r.signature}>
                 <span className="small">
                   {new Date(r.at).toLocaleString()} · <strong>{r.action}</strong>
-                  {STATUS_TEXT[r.status] ? <span className={r.status === 'unconfirmed' ? 'field-warn' : 'field-error'}> · {STATUS_TEXT[r.status]}</span> : null}
+                  {STATUS_TEXT[r.status] ? <span className={r.status === 'unconfirmed' || r.status === 'unknown' ? 'field-warn' : 'field-error'}> · {STATUS_TEXT[r.status]}</span> : null}
                   {r.note ? <span className="mono"> ({r.note})</span> : null}
                 </span>
                 <br />

@@ -1,9 +1,9 @@
 # CONTEXT.md — Layer 1: Where do I go?
 
-_Last updated: 2026-12-11 (A·04: "an agent with a wallet", phases 1–2 of 5 done: the program is deployed to devnet (`BqyQ…7Urg`) and the owner page works with Phantom (vault created, deposit, pause, withdraw). Scope: the program plus attack replays, then a real AI and one screen; shown in a video. SOL on devnet. The research is in `pipelines/A-build/stages/04_first-project/output/`). Update this board at the end of every stage step._
+_Last updated: 2026-12-14 (A·04: "an agent with a wallet", phases 1–3 of 5 done. The program is on devnet (`BqyQ…7Urg`), the owner page works with Phantom, and a scripted agent ran the nine attack rows on devnet: 25 of 25 attempts as the spec expects, each with an Explorer link. Next: a real AI and one screen, shown in a video. SOL on devnet. Reports in `pipelines/A-build/stages/04_first-project/output/`). Update this board at the end of every stage step._
 
 ## Next 3 actions
-1. **A·04 phase 3:** sellers (small local servers, one malicious), the scripted agent with its own key, and the nine attack rows run on devnet, each with an Explorer link. Fix the owner page's notes N1–N7 along the way. Plan: `pipelines/A-build/stages/04_first-project/output/plan-agent-with-a-wallet.md`. Plan: `pipelines/A-build/stages/04_first-project/output/plan-agent-with-a-wallet.md`.
+1. **A·04 phase 4:** Claude Haiku shopping through the vault, and the live feed on one screen. **Owner first:** buy $5 of Claude API credit, set a spend limit, and put the key in a git-ignored `.env`. Plan: `pipelines/A-build/stages/04_first-project/output/plan-agent-with-a-wallet.md`.
 2. **B·01 profiles:** add the GitHub repo link to the X bio and pin the repo on GitHub.
 3. **B·02 post:** the first real project (A·04), once there's a demo.
 
@@ -15,7 +15,7 @@ _Last updated: 2026-12-11 (A·04: "an agent with a wallet", phases 1–2 of 5 do
 | 01_setup | ✅ DONE (2026-12-07) | (WSL + Solana CLI moved to A·03 step 2) |
 | 02_first-transactions | 🟡 IN PROGRESS (first real send done; post pending) | Hand off to B·02: the "first transaction from code" post |
 | 03_first-program | ✅ DONE (2026-12-08) | None (post skipped by the owner's choice) |
-| 04_first-project | 🟡 IN PROGRESS ("an agent with a wallet": phase 1 of 5 done 2026-12-10, program + 52 tests, audited) | Phase 2: deploy to devnet + owner page |
+| 04_first-project | 🟡 IN PROGRESS ("an agent with a wallet": phases 1–3 of 5 done; 2026-12-14: nine attack rows on devnet, 25/25 as expected) | Phase 4: Claude Haiku + the live feed (owner: API credit, spend limit, `.env` first) |
 | 05_compete | ⬜ NOT STARTED | Watch the Agentic Payments hackathon; re-check opportunities before picking one |
 
 ### Pipeline B — Public (the billboard that points to the warehouse)

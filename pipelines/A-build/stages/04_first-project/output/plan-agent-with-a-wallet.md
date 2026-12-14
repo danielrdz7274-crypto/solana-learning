@@ -1,6 +1,6 @@
 # Build plan: an agent with a wallet
 
-_Status: **approved 2026-12-10. Phase 1 done 2026-12-10. Phase 2 done 2026-12-11.** Spec: [spec-agent-with-a-wallet.md](spec-agent-with-a-wallet.md)._
+_Status: **approved 2026-12-10. Phase 1 done 2026-12-10. Phase 2 done 2026-12-11. Phase 3 done 2026-12-14.** Spec: [spec-agent-with-a-wallet.md](spec-agent-with-a-wallet.md)._
 
 ## The shape of the build
 
@@ -73,6 +73,18 @@ The deploy may need 0.5–0.7 SOL, which is an estimate, so the WSL wallet is sh
 - **Row 7, the stolen key**, needs its exact script settled. With an approved-seller list, a thief can't pay themselves at all. The run would show: the thief's own address refused, the cap limiting what goes to approved sellers, then the pause.
 
 **Check before moving on:** nine rows, nine links, and each result matches the spec's table. Any row that behaves differently gets reported as it happened.
+
+> **✅ Done 2026-12-14.** Nine rows, 25 attempts, **25 as the spec expects** (16 paid, 9 refused), each with an Explorer link. 0.108 SOL paid out, exactly as predicted, plus 25 fees of 5,000 lamports.
+>
+> **Built:** a scripted agent and four local sellers (`projects/03-agent-with-a-wallet/app/agent/`). Keys are created by the script outside the repo and never read. One independent review came back READY WITH NOTES, and 5 of its 7 notes were fixed before the run. The owner page's N1–N7 are fixed: 191 unit + 94 end-to-end checks.
+>
+> **Changed from this plan:**
+> - Four sellers, not three. Row 5 needs one that isn't approved.
+> - The malicious seller overcharges 6×, not cap + 1.
+> - The sellers have keys, so a sweep can return their SOL.
+> - Refusals are sent with Kit 8.6 at a lower level than its plugin client. The public RPC rate-limited the first run at row 4. Nothing was lost (checked on-chain), and the send path now retries and never double-sends.
+>
+> Report: [`phase3/devnet-run.md`](phase3/devnet-run.md), review: [`phase3/review.md`](phase3/review.md).
 
 ## Phase 4: the real AI, and the live feed
 

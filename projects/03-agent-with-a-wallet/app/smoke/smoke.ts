@@ -343,6 +343,12 @@ async function unitChecks() {
     'Anchor framework error read from its log line',
   );
   eq(findAnchorErrorInLogs([anchorLog], 2001), null, 'the Anchor log line must match the code');
+  const sysNoLogs = decodeTransactionError({ InstructionError: [0, { Custom: 1 }] }, [PROGRAM_ADDRESS], []);
+  check(
+    sysNoLogs.name === 'ResultWithNegativeLamports' && sysNoLogs.source === 'System Program' && sysNoLogs.kind === 'funds',
+    'N5: code 1 under agent_wallet with no logs → System Program, not "Anchor Error 1"',
+    show(sysNoLogs),
+  );
   eq(decodeTransactionError('BlockhashNotFound', [], []).name, 'BlockhashNotFound', 'runtime error string');
   for (const e of idl.errors) {
     const constant = `AGENT_WALLET_ERROR__${e.name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase()}`;
@@ -727,6 +733,17 @@ async function e2eChecks(appDir: string) {
     /<button class="secondary" disabled="">Review: remove agent<\/button>/.test(noAgent) && /<button disabled="">Review<\/button>/.test(fundBlock) &&
       textOf(noAgent).includes('None. Nobody can pay from the vault.'),
     'page renders "no agent": remove-agent and fund-agent buttons disabled',
+  );
+  // N7: an agent key on-chain that can't sign (a PDA). The program accepts any key that isn't
+  // this owner's vault, Rules or a seller; the page's forms refuse it, so set it directly.
+  const [offCurveAgent] = await generated.findVaultPda({ owner: stranger.address });
+  expectOk(await attempt(owner, buildSetAgent(ctx, offCurveAgent, rules).instructions), 'set_agent to an off-curve address (direct builder)');
+  const offCurvePage = await pageHtml();
+  const offFund = offCurvePage.slice(offCurvePage.indexOf('Fund the agent'), offCurvePage.indexOf('Approved sellers (', offCurvePage.indexOf('Fund the agent')));
+  check(
+    /<button disabled="">Review<\/button>/.test(offFund) && textOf(offFund).includes('can’t sign (it has no private key)'),
+    'N7: page renders an off-curve agent: fund-agent disabled, with the reason',
+    textOf(offFund).slice(0, 200),
   );
   expectOk(await attempt(owner, buildSetAgent(ctx, agentKey.address, rules).instructions), 'set the agent back');
 

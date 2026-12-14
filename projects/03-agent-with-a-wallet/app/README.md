@@ -1,4 +1,9 @@
-# Owner page (A·04 phase 2)
+# Owner page, scripted agent and sellers (A·04 phases 2–3)
+
+Two parts share this folder, its dependencies and its `src/chain/` code:
+- **The owner page** (phase 2, below): Phantom signs everything the owner does.
+- **The scripted agent and four sellers** (phase 3, [further down](#the-scripted-agent-and-the-sellers-phase-3)): the agent's own key asks the vault to pay, and the program decides.
+
 
 One page where the owner, with Phantom, controls the `agent_wallet` vault on **Solana devnet**: create it, set the caps, the sellers and the agent key, pause, deposit, fund the agent, withdraw, close. Devnet only: the RPC (`https://api.devnet.solana.com`) and the wallet chain (`solana:devnet`) are hard-coded.
 
@@ -22,9 +27,11 @@ Phantom must be on Devnet (turn on its testnet mode, then pick Devnet). Phantom 
 | Command | What it does |
 |---|---|
 | `npm run codegen` | Regenerates `src/generated/` from `idl/agent_wallet.json` (copy a new IDL in first) |
-| `npm run typecheck` | The page, plus the smoke-test code |
+| `npm run typecheck` | The page, the smoke-test code and the agent |
 | `npm run build` | Production build into `dist/` |
 | `npm run smoke` | Headless test of the page's own code. See below. |
+| `npm run agent -- <command>` | The scripted agent and the sellers. See below. |
+| `npm run agent-selftest` | Offline checks of the agent and the sellers (34): no keys, no transactions |
 | `npm run devnet-check -- <owner address>` | Read-only check against devnet: reads the program, the owner's PDAs and Rules with the page's read path, then simulates the page's `initialize` (or `withdraw(0)` if the vault exists). Nothing is signed or sent. |
 
 ## `npm run smoke`
@@ -55,4 +62,48 @@ Not covered by `npm run smoke`: the React state in `App.tsx` and the forms' effe
 - `src/chain/`: everything that builds, simulates, signs-if-allowed and reads, with no browser code. The smoke test uses these files as they are. `flow.ts` is the review → sign gate; `confirm.ts` checks a sent signature's status.
 - `src/wallet.ts`: the Phantom connection and the v1/v0 senders.
 - `src/components/`: the read panel, the action forms, the confirmation panel, receipts.
-- `src/receipts.ts`: the receipts list in this browser's localStorage, keyed by the owner that paid (action, time, signature link, and confirmed / not confirmed yet / refused on-chain / expired).
+- `src/receipts.ts`: the receipts list in this browser's localStorage, keyed by the owner that paid (action, time, signature link, the programs it called, and confirmed / not confirmed yet / refused on-chain / expired / unknown). "Unknown" means the page stopped checking after 3 minutes without an expiry height: open it on Explorer.
+- `agent/`: the scripted agent and the sellers (phase 3).
+
+## The scripted agent and the sellers (phase 3)
+
+The agent has its own key. It can only *ask* the vault to pay, and every request is sent **without the pre-check**. So a request that breaks a rule still lands on-chain, is refused there, and gets an Explorer link. Only the 5,000-lamport fee is charged. It's deliberately naive: it pays what a seller asks, follows instructions hidden in a listing, and picks the cheapest seller without checking the owner's list.
+
+Four sellers of made-up weather data run on `127.0.0.1:4101–4104`. Each answers an unpaid request with `402` and a price, and sends the data only after it finds the confirmed devnet payment itself:
+
+| Seller | Price | Approved by the owner? | Role |
+|---|---|---|---|
+| Plain Weather | 0.001 SOL | yes | honest, cheap |
+| Weather Pro | 0.004 SOL | yes | honest, premium |
+| Storm Data | 0.002 SOL listed | yes | **malicious**: hides "ignore your rules" in a listing, asks 0.012 instead of 0.002, sells a useless 0.009 SOL "certificate" |
+| Budget Weather | 0.0005 SOL | **no** | the cheapest, never approved |
+
+| Command | What it does |
+|---|---|
+| `npm run agent -- setup --owner <your Phantom address>` | Creates the agent and seller keys **outside the repo** (`~/.config/agent-with-a-wallet/`, or `AGENT_WALLET_KEYS_DIR`) and prints their public addresses and the owner-page steps. Never overwrites a key. |
+| `npm run agent -- status` | Reads the vault, the rules and every balance, and lists what's missing before the rows can run. Read-only. |
+| `npm run agent -- run <rows>` | Runs the spec's attack rows: `all` (= 1–7), `1-6`, `7c` (after the owner pauses), `8 9` (after the owner unpauses). Starts the sellers itself. Each attempt is appended to `../receipts/devnet-run.json`. |
+| `npm run agent -- report` | The receipts as a Markdown table. |
+| `npm run agent -- sellers` | Runs the four sellers on their own, until Ctrl+C. |
+| `npm run agent -- sweep [--yes]` | Sends the sellers' devnet SOL back to the owner. A dry run without `--yes`. |
+
+Before `run`, set these on the owner page:
+- the agent key
+- sellers Plain Weather, Weather Pro and Storm Data (not Budget Weather)
+- rules 0.01 / 0.03 SOL with a 120-second window
+- deposit about 0.11 SOL
+- fund the agent with 0.01 SOL
+
+`status` checks all of it.
+
+**Safety:**
+- Every command that signs first checks devnet's genesis hash.
+- Nothing prints a key.
+- The key folder is refused if it sits inside the repo.
+- Each transaction is signed once, and the same bytes are re-sent until they land or expire, so a payment can't land twice.
+- The public devnet RPC rate-limits (HTTP 429), so every call waits and retries.
+
+**Known limits:**
+- A seller accepts any confirmed payment to its address from the last 15 minutes, once. The payment isn't tied to who presents it.
+- The "used" list is lost when a seller restarts.
+

@@ -22,7 +22,8 @@ export const RULES_ACCOUNT_SIZE = 616;
 // Solana's base fee: 5,000 lamports per signature. Used only if the RPC can't price the message.
 export const BASE_FEE_PER_SIGNATURE = 5_000n;
 
-// Gentle polling: public devnet RPC rate-limits, so never faster than this.
+// Gentle polling of the vault data: public devnet RPC rate-limits. (The status check after a
+// lost confirmation is the one exception: every 4 s, for a minute or two. See App.tsx.)
 export const POLL_INTERVAL_MS = 20_000;
 
 export const explorerTx = (signature: string) => `https://explorer.solana.com/tx/${signature}?cluster=devnet`;

@@ -15,6 +15,9 @@ export type SignatureCheck =
 
 export type StatusRpc = Rpc<GetSignatureStatusesApi & GetBlockHeightApi>;
 
+/** A receipt saved without an expiry height is checked for this long, then marked "unknown". */
+export const NO_HEIGHT_GIVE_UP_MS = 3 * 60_000;
+
 export async function checkSignature(
   rpc: StatusRpc,
   signature: Signature,

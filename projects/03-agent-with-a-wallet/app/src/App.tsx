@@ -8,7 +8,7 @@ import {
   WalletReadyGate,
 } from '@solana/kit-plugin-wallet/react';
 import { accountNames, describeInstructions, type ActionPlan } from './chain/actions';
-import { checkSignature } from './chain/confirm';
+import { checkSignature, NO_HEIGHT_GIVE_UP_MS } from './chain/confirm';
 import { explorerAddress, NETWORK_LABEL, PROGRAM_ADDRESS } from './chain/config';
 import { explainSendError, isAbort, sentTransaction } from './chain/errors';
 import { ownerContextFor, reviewTransaction, signReviewed, type PlanBuilder, type Reviewed } from './chain/flow';
@@ -23,6 +23,8 @@ import { addReceipt, clearReceipts, loadReceipts, updateReceipt, type Receipt } 
 import { useVaultData } from './useVaultData';
 import { pickSender, rpc, signAndSend, type Sender, walletClient } from './wallet';
 
+// The status check after a lost confirmation: every 4 s while the tab is visible, usually
+// for a minute or two (until the blockhash expires). Hidden tabs skip their turn.
 const STATUS_POLL_MS = 4_000;
 const sleep = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve) => {
@@ -78,7 +80,6 @@ function OwnerPage() {
   const meRef = useRef(me);
   meRef.current = me;
   const signing = useRef<AbortController | null>(null);
-  const programsBySignature = useRef(new Map<string, Address[]>());
 
   useEffect(() => setReceipts(me ? loadReceipts(me) : []), [me]);
   // A different account (or a disconnect) cancels any review or signing in progress.
@@ -112,10 +113,21 @@ function OwnerPage() {
     const stop = new AbortController();
     void (async () => {
       while (!stop.signal.aborted) {
+        if (document.hidden) {
+          await sleep(STATUS_POLL_MS, stop.signal);
+          continue;
+        }
         for (const r of pending) {
           try {
             const lvbh = r.lastValidBlockHeight ? BigInt(r.lastValidBlockHeight) : null;
-            const result = await checkSignature(rpc, r.signature as Signature, lvbh, programsBySignature.current.get(r.signature) ?? []);
+            // Without an expiry height the page can never prove "expired", so it stops
+            // asking after a while and leaves the answer to Explorer (lifts the block too).
+            if (lvbh === null && Date.now() - Date.parse(r.at) > NO_HEIGHT_GIVE_UP_MS) {
+              const list = updateReceipt(owner, r.signature, { status: 'unknown', note: 'stopped checking: see Explorer' });
+              if (owner === meRef.current) setReceipts(list);
+              return; // the receipts changed: this effect starts again with what's still pending
+            }
+            const result = await checkSignature(rpc, r.signature as Signature, lvbh, (r.programs ?? []) as Address[]);
             if (stop.signal.aborted || result.status === 'pending') continue;
             const note = result.status === 'failed' ? `${result.error.name}: ${result.error.message}` : undefined;
             const list = updateReceipt(owner, r.signature, { status: result.status, note });
@@ -210,12 +222,12 @@ function OwnerPage() {
       const sent = sentTransaction(e);
       if (sent) {
         // It reached the network (or may have): never "didn't go through" here.
-        programsBySignature.current.set(sent.signature, programs);
         saveReceipt(payer, {
           ...base,
           signature: sent.signature,
           status: 'unconfirmed',
           lastValidBlockHeight: sent.lastValidBlockHeight?.toString(),
+          programs,
         });
         setConfirm((c) => (c && c.id === id ? { ...c, stage: 'unconfirmed', signature: sent.signature, sendError: explainSendError(e, programs) } : c));
       } else if (!controller.signal.aborted) {
@@ -304,6 +316,16 @@ function OwnerPage() {
         <Receipts
           receipts={receipts}
           onClear={() => {
+            // Unconfirmed entries are what stops the same action being sent twice.
+            const unconfirmed = receipts.filter((r) => r.status === 'unconfirmed').length;
+            if (
+              unconfirmed > 0 &&
+              !window.confirm(
+                `${unconfirmed} transaction(s) in this list are still unconfirmed. Clearing the list also lifts the block on sending the same action again. Check Explorer first. Clear anyway?`,
+              )
+            ) {
+              return;
+            }
             clearReceipts(me);
             setReceipts([]);
           }}

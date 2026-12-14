@@ -172,6 +172,13 @@ function SetRules({ disabled, onReview, rules }: Props & { rules: RulesView }) {
   const [daily, setDaily] = useState(chain[1]);
   const [windowText, setWindowText] = useState(chain[2]);
   const edited = [perPayment, daily, windowText].join('|') !== base;
+  const p = parseSol(perPayment);
+  const d = parseSol(daily);
+  const w = parseWindowSeconds(windowText);
+  // Fields that already hold the on-chain values (e.g. right after the owner's own set_rules
+  // confirmed) are not an edit in progress: compared as numbers, so "0.010" equals "0.01".
+  const matchesChain =
+    p.ok && d.ok && w.ok && p.value === rules.perPaymentCap && d.value === rules.dailyCap && w.value === rules.windowSeconds;
   const reset = () => {
     const [pp, dd, ww] = chainKey.split('|');
     setPerPayment(pp);
@@ -180,17 +187,14 @@ function SetRules({ disabled, onReview, rules }: Props & { rules: RulesView }) {
     setBase(chainKey);
   };
   useEffect(() => {
-    if (!edited) reset();
+    if (!edited || matchesChain) reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chainKey]);
-  const p = parseSol(perPayment);
-  const d = parseSol(daily);
-  const w = parseWindowSeconds(windowText);
   return (
     <div className="action wide">
       <h3>Spending rules</h3>
       <p className="small">Change the caps or the window. What was already spent keeps counting.</p>
-      {edited && base !== chainKey ? (
+      {edited && base !== chainKey && !matchesChain ? (
         <p className="field-warn">
           The on-chain rules changed while you were editing (now {chain[0]} / {chain[1]} SOL per {chain[2]} s).{' '}
           <button type="button" className="link" onClick={reset}>

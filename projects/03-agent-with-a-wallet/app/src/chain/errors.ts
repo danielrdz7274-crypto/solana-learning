@@ -122,6 +122,11 @@ function decodeCustom(code: number, programAddress: Address | undefined, logs: r
     if (sys && logs.some((line) => line.includes(systemFailure))) {
       return { source: 'System Program', kind: systemKind(code), ...sys, code, instructionIndex: index };
     }
+    // No logs (e.g. the status check after a reload): Anchor's codes start at 100 and the
+    // program's own at 6000, and the only program it calls is the System Program.
+    if (sys && logs.length === 0 && code < 100) {
+      return { source: 'System Program', kind: systemKind(code), ...sys, code, instructionIndex: index };
+    }
     const known = ANCHOR_ERRORS.get(code);
     if (known) return { source: 'Anchor framework', kind: 'anchor', ...known, code, instructionIndex: index };
     return { source: 'Anchor framework', kind: 'anchor', name: `Error ${code}`, message: 'Not in this page’s tables. See the program logs, if any.', code, instructionIndex: index };

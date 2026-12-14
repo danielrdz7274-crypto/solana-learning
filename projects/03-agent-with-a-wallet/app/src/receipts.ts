@@ -1,14 +1,15 @@
 // The receipts list: one entry per transaction the owner signed here. Kept in this
 // browser's localStorage, keyed by the owner address (the fee payer that signed).
 // Links only: action, time, signature, and whether it's confirmed yet.
-import { getBase58Encoder, type Address } from '@solana/kit';
+import { getBase58Encoder, isAddress, type Address } from '@solana/kit';
 
 /**
  * confirmed: landed and succeeded. unconfirmed: sent, but the confirmation was lost, so
  * the page is still checking (the same action is blocked meanwhile). failed: landed but
  * refused on-chain (only the fee was charged). expired: never landed, nothing moved.
+ * unknown: the page gave up checking (no expiry height was saved), so only Explorer can say.
  */
-export type ReceiptStatus = 'confirmed' | 'unconfirmed' | 'failed' | 'expired';
+export type ReceiptStatus = 'confirmed' | 'unconfirmed' | 'failed' | 'expired' | 'unknown';
 
 export type Receipt = {
   action: string;
@@ -20,10 +21,13 @@ export type Receipt = {
   note?: string;
   /** Decimal string: the last block height at which this transaction could still land. */
   lastValidBlockHeight?: string;
+  /** The program called by each instruction, in order: decodes an on-chain refusal after a reload. */
+  programs?: string[];
 };
 
 const MAX_RECEIPTS = 50;
-const STATUSES: readonly ReceiptStatus[] = ['confirmed', 'unconfirmed', 'failed', 'expired'];
+const STATUSES: readonly ReceiptStatus[] = ['confirmed', 'unconfirmed', 'failed', 'expired', 'unknown'];
+const MAX_PROGRAMS = 8;
 const keyFor = (owner: Address) => `agent-wallet:receipts:v1:${owner}`;
 
 // localStorage can be edited by anyone with this browser, so entries are checked again on load.
@@ -53,6 +57,10 @@ export function loadReceipts(owner: Address): Receipt[] {
           note: typeof r.note === 'string' ? r.note.slice(0, 120) : undefined,
           lastValidBlockHeight:
             typeof r.lastValidBlockHeight === 'string' && /^\d{1,20}$/.test(r.lastValidBlockHeight) ? r.lastValidBlockHeight : undefined,
+          programs:
+            Array.isArray(r.programs) && r.programs.length <= MAX_PROGRAMS && r.programs.every((p: unknown) => typeof p === 'string' && isAddress(p))
+              ? r.programs
+              : undefined,
         }),
       )
       .slice(0, MAX_RECEIPTS);
