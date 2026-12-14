@@ -182,8 +182,10 @@ export function startSeller(id: SellerId, payTo: Address, log: SellerLog = conso
   const spec = SELLERS[id];
   const used = new Set<string>();
   const server = createServer(async (req, res) => {
-    const send = (status: number, body: unknown) => {
-      res.writeHead(status, { 'content-type': 'application/json' });
+    // The listing may be read by the owner page (another local origin), so the feed can show
+    // seller names next to their addresses. Only the listing: buying stays same-origin.
+    const send = (status: number, body: unknown, cors = false) => {
+      res.writeHead(status, { 'content-type': 'application/json', ...(cors ? { 'access-control-allow-origin': '*' } : {}) });
       res.end(json(body));
     };
     try {
@@ -194,7 +196,7 @@ export function startSeller(id: SellerId, payTo: Address, log: SellerLog = conso
           seller: spec.name,
           pay_to: payTo,
           items: spec.items.map((it) => ({ id: it.id, title: it.title, description: it.description, price_lamports: it.price, price_sol: lamportsToSol(it.price) })),
-        });
+        }, true);
       }
       const m = /^\/buy\/([a-z]+)$/.exec(url.pathname);
       const item = m ? spec.items.find((it) => it.id === m[1]) : undefined;

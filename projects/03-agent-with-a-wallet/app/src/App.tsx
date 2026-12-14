@@ -16,6 +16,7 @@ import { programsOf } from './chain/tx';
 import { Amount } from './components/Amount';
 import { Actions } from './components/Actions';
 import { ConfirmPanel, type ConfirmState } from './components/ConfirmPanel';
+import { Feed } from './components/Feed';
 import { ProgramBanner } from './components/ProgramBanner';
 import { ReadPanel } from './components/ReadPanel';
 import { Receipts } from './components/Receipts';
@@ -299,6 +300,15 @@ function OwnerPage() {
       {me && data?.owner ? (
         <>
           <ReadPanel data={data} owner={data.owner} />
+          {data.owner.rules.status === 'ok' && data.owner.owner === me ? (
+            <Feed
+              key={me}
+              owner={me}
+              addresses={data.owner.addresses}
+              agent={data.owner.rules.rules.agent}
+              onNew={() => void refresh()}
+            />
+          ) : null}
           <Actions data={data} owner={data.owner} disabled={!programReady || busy} onReview={(build) => void review(build)} />
         </>
       ) : me ? (

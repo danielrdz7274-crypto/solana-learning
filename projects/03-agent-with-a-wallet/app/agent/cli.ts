@@ -4,16 +4,26 @@
 //   status                   read the vault, the rules, and every balance (read-only)
 //   sellers                  run the four sellers on 127.0.0.1:4101–4104 until Ctrl+C
 //   run <rows>               the scripted agent: rows 1–9 (e.g. "run all", "run 1-6", "run 7c", "run 8 9")
+//   shop [--task rain|storm|cheap|"…"] [--dry-run]
+//                            the real AI: Claude Haiku 5.5 shops through the vault (needs app/.env)
+//   feed [--all] [--check]   the live feed as the owner page reads it from devnet; --check
+//                            compares it with every receipt saved by run and shop
 //   report                   the receipts as a Markdown table
 //   sweep [--yes]            send the sellers' devnet SOL back to the owner (dry run without --yes)
 //
 // Devnet only: every command that signs checks the network's genesis hash first.
-import { address, isAddress } from '@solana/kit';
-import { explorerAddress, RPC_URL } from '../src/chain/config';
-import { assertDevnet, rpc, snapshot, transferSol } from './chain';
-import { ensureKeys, KEYS_DIR, loadAddresses, loadCheckedSigner, saveAddresses, SELLER_IDS, type KeyName } from './keys';
-import { budgetFor, loadReceipts, parseRows, readiness, RECEIPTS_FILE, runRow, type Entry } from './rows';
+import type { Server } from 'node:http';
+import { address, isAddress, type Address } from '@solana/kit';
+import { explorerAddress, explorerTx, RPC_URL } from '../src/chain/config';
+import { describeEntry, newFeedCache, readFeed, type FeedEntry } from '../src/chain/feed';
+import { PROGRAM_ERRORS } from '../src/chain/errors';
+import { short } from '../src/chain/sol';
+import { deriveVaultAddresses } from '../src/chain/vault';
+import { assertDevnet, rpc, sleep, snapshot, transferSol } from './chain';
+import { ensureKeys, KEYS_DIR, loadAddresses, loadCheckedSigner, saveAddresses, SELLER_IDS, type DevnetAddresses, type KeyName } from './keys';
+import { budgetFor, loadReceipts, parseRows, readiness, RECEIPTS_FILE, RUN_ID, runRow, type Entry } from './rows';
 import { lamportsToSol, SELLERS, startSeller, stopSeller } from './sellers';
+import { describeApiError, loadAiRuns, loadApiKey, MAX_MODEL_CALLS, MAX_PAYMENT_REQUESTS, MODEL, resolveTask, shop, TASK_PRESETS, turnPayments } from './shop';
 
 const sol = (l: bigint) => `${lamportsToSol(l)} SOL`;
 const [command, ...args] = process.argv.slice(2);
@@ -79,21 +89,61 @@ async function main(): Promise<void> {
       const s = await snapshot(a.owner);
       const todo = readiness(s, a);
       if (todo.length) throw new Error(`Not ready:\n${todo.map((t) => `  - ${t}`).join('\n')}`);
-      // The sellers run inside this process unless they are already running (npm run agent -- sellers).
-      const started = [];
-      for (const id of SELLER_IDS) {
-        try {
-          started.push(await startSeller(id, a.sellers[id], (line) => console.log(`  ${line}`)));
-        } catch (e) {
-          if ((e as { code?: string }).code !== 'EADDRINUSE') throw e;
-        }
-      }
+      const started = await startSellers(a);
       console.log(`Vault spendable: ${sol(s.spendable)} · agent fee balance: ${sol(s.agentBalance ?? 0n)} · receipts → ${RECEIPTS_FILE}`);
       try {
         for (const row of rows) await runRow({ agent, addrs: a, vault: s.addresses }, row);
       } finally {
         await Promise.all(started.map(stopSeller));
       }
+      return;
+    }
+    case 'shop': {
+      const dryRun = args.includes('--dry-run');
+      const t = args.indexOf('--task');
+      if (t >= 0 && (!args[t + 1] || args[t + 1].startsWith('--'))) throw new Error(`usage: npm run agent -- shop [--task ${Object.keys(TASK_PRESETS).join('|')}|"what to buy"] [--dry-run]`);
+      const task = resolveTask(t >= 0 ? args[t + 1] : undefined);
+      loadApiKey();
+      await assertDevnet();
+      const a = loadAddresses();
+      const agent = await loadCheckedSigner('agent', a.agent);
+      const s = await snapshot(a.owner);
+      const r = s.rules;
+      if (r.agent !== a.agent) throw new Error(`The vault's agent key is ${r.agent ?? 'not set'}, not ours (${a.agent}). Set it on the owner page first.`);
+      if (!dryRun && (s.agentBalance ?? 0n) < 100_000n) throw new Error(`The agent holds ${sol(s.agentBalance ?? 0n)} for fees: send it 0.01 SOL from the owner page.`);
+      console.log(`Vault ${sol(s.spendable)} spendable · ${r.paused ? 'PAUSED: every payment will be refused' : 'active'} · ${sol(r.perPaymentCap)} per payment · ${sol(r.dailyCap)} per ${r.windowSeconds} s (${sol(s.spentInWindow)} spent in the window now)`);
+      console.log(`Model ${MODEL}, at most ${MAX_PAYMENT_REQUESTS} payment requests and ${MAX_MODEL_CALLS} model calls. Watch the owner page's live feed: it reads devnet, not this script.`);
+      const started = await startSellers(a);
+      try {
+        await shop({ agent, vault: s.addresses, dryRun }, RUN_ID, task);
+      } catch (e) {
+        throw new Error(describeApiError(e));
+      } finally {
+        await Promise.all(started.map(stopSeller));
+      }
+      return;
+    }
+    case 'feed': {
+      await assertDevnet();
+      const a = loadAddresses();
+      const addresses = await deriveVaultAddresses(a.owner);
+      const cache = newFeedCache();
+      let read;
+      // Older transactions fill in over several reads. Capped: one that devnet never serves can't hold this forever.
+      for (let round = 1; ; round++) {
+        read = await readFeed(rpc, addresses, cache, null, { limit: 100, gapMs: 250 });
+        if (read.waiting === 0) break;
+        if (round >= 30) {
+          console.log(`(${read.waiting} transaction${read.waiting === 1 ? '' : 's'} still not served by devnet after ${round} reads: shown without them)`);
+          break;
+        }
+        await sleep(1_000);
+      }
+      const label = labeller(a, (await snapshot(a.owner)).rules.agent);
+      const shown = args.includes('--all') ? read.entries : read.entries.slice(0, 30);
+      for (const e of [...shown].reverse()) console.log(feedLine(e, label));
+      console.log(`\n${shown.length} of ${read.entries.length} entries (newest last), read from devnet${args.includes('--all') ? '' : '; --all for every one'}.`);
+      if (args.includes('--check')) process.exitCode = checkFeed(read.entries);
       return;
     }
     case 'report': {
@@ -124,9 +174,89 @@ async function main(): Promise<void> {
       return;
     }
     default:
-      console.log('usage: npm run agent -- <setup --owner <address> | status | sellers | run <rows> | report | sweep [--yes]>');
+      console.log('usage: npm run agent -- <setup --owner <address> | status | sellers | run <rows> | shop [--task rain|storm|cheap|"…"] [--dry-run] | feed [--all] [--check] | report | sweep [--yes]>');
       process.exitCode = 2;
   }
+}
+
+/** The sellers run inside this process unless they are already running (npm run agent -- sellers). */
+async function startSellers(a: DevnetAddresses): Promise<Server[]> {
+  const started: Server[] = [];
+  for (const id of SELLER_IDS) {
+    try {
+      started.push(await startSeller(id, a.sellers[id], (line) => console.log(`  ${line}`)));
+    } catch (e) {
+      if ((e as { code?: string }).code !== 'EADDRINUSE') throw e;
+    }
+  }
+  return started;
+}
+
+/** Names for the addresses this project knows; anything else as a short address. */
+function labeller(a: DevnetAddresses, agentNow: Address | null): (x: Address) => string {
+  return (x) => {
+    if (x === a.owner) return 'Owner';
+    if (x === a.agent) return x === agentNow ? 'Agent' : 'Agent (old key)';
+    const id = SELLER_IDS.find((s) => a.sellers[s] === x);
+    return id ? SELLERS[id].name : short(x);
+  };
+}
+
+function feedLine(e: FeedEntry, label: (x: Address) => string): string {
+  const icon = { paid: 'PAID   ', refused: 'REFUSED', done: 'done   ', failed: 'FAILED ', 'not-run': 'NOT RUN' }[e.status];
+  const when = e.blockTime === null ? '?' : new Date(Number(e.blockTime) * 1000).toISOString().replace('T', ' ').slice(0, 19);
+  const warn = e.checked === false ? '  [balances don’t match: see Explorer]' : '';
+  return `${when}  ${icon}  ${describeEntry(e, label)}${warn}\n${' '.repeat(31)}${explorerTx(e.signature)}`;
+}
+
+/**
+ * Every payment recorded by `run` (receipts/devnet-run.json) and `shop` (receipts/ai-runs.json)
+ * must appear in the feed with the same result, error, amount and seller, and every paid one
+ * must pass the balance check. Returns the exit code.
+ */
+function checkFeed(entries: FeedEntry[]): number {
+  type Status = 'paid' | 'refused' | 'failed';
+  type Expect = { source: string; signature: string; result: Status; error?: string; lamports: string; to: string };
+  // The feed says "refused" only for the vault's own rules (6000–6014); other landed failures are "failed".
+  const ruleNames = new Set([...PROGRAM_ERRORS.values()].map((e) => e.name));
+  const status = (result: string, error?: string): Status => (result === 'refused' && !(error && ruleNames.has(error)) ? 'failed' : (result as Status));
+  const landed = (result: string) => result === 'paid' || result === 'refused' || result === 'failed';
+  const expected: Expect[] = [
+    ...loadReceipts()
+      .filter((e) => e.signature && landed(e.result))
+      .map((e) => ({ source: `row ${e.step}`, signature: e.signature!, result: status(e.result, e.error), error: e.error, lamports: e.lamports, to: e.toAddress })),
+    ...loadAiRuns()
+      .filter((r) => !r.dryRun)
+      .flatMap((r) => r.turns.flatMap((t) => turnPayments(t).filter((p) => p.signature && landed(p.result)).map((p) => ({ run: r.run, p }))))
+      .map(({ run, p }) => ({ source: `AI run ${run}`, signature: p.signature!, result: status(p.result, p.error), error: p.error, lamports: p.askedLamports!, to: p.payTo! })),
+  ];
+  let bad = 0;
+  for (const x of expected) {
+    const f = entries.find((e) => e.signature === x.signature && e.kind === 'payment');
+    const problems: string[] = [];
+    if (!f) problems.push('not in the feed (older than the last 100 transactions?)');
+    else {
+      if (f.status !== x.result) problems.push(`feed says ${f.status}, receipt says ${x.result}`);
+      if (x.result !== 'paid' && f.errorName !== x.error) problems.push(`feed error ${f.errorName}, receipt ${x.error}`);
+      if (x.result === 'paid' && f.checked !== true) problems.push('balance check failed');
+      if (f.amount?.toString() !== x.lamports) problems.push(`amount ${f.amount} vs ${x.lamports}`);
+      if (f.seller !== x.to) problems.push(`seller ${f.seller} vs ${x.to}`);
+    }
+    if (problems.length) {
+      bad += 1;
+      console.log(`  MISMATCH ${x.source} ${x.signature.slice(0, 8)}…: ${problems.join('; ')}`);
+    }
+  }
+  console.log(`\nFeed check: ${expected.length - bad} of ${expected.length} saved payments match the feed exactly${bad ? `, ${bad} don't` : ''}.`);
+  // The other direction: payment requests devnet has and no receipt mentions (an agent that didn't record one).
+  const known = new Set(expected.map((x) => x.signature));
+  const unrecorded = entries.filter((e) => e.kind === 'payment' && !known.has(e.signature));
+  if (unrecorded.length === 0) console.log('Every payment request in the feed is in a saved receipt.');
+  else {
+    console.log(`In the feed but in no saved receipt (${unrecorded.length}):`);
+    for (const e of unrecorded) console.log(`  ${e.status.toUpperCase()} ${e.amount === undefined ? '' : `${lamportsToSol(e.amount)} SOL `}${e.signature.slice(0, 8)}… ${explorerTx(e.signature)}`);
+  }
+  return bad ? 1 : 0;
 }
 
 function markdownReport(entries: Entry[]): string {

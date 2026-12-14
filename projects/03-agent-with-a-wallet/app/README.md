@@ -1,8 +1,9 @@
-# Owner page, scripted agent and sellers (A·04 phases 2–3)
+# Owner page, agents and sellers (A·04 phases 2–4)
 
-Two parts share this folder, its dependencies and its `src/chain/` code:
-- **The owner page** (phase 2, below): Phantom signs everything the owner does.
+Three parts share this folder, its dependencies and its `src/chain/` code:
+- **The owner page** (phase 2, below): Phantom signs everything the owner does. Since phase 4 it also has a **live feed** of every request on the vault, read from devnet.
 - **The scripted agent and four sellers** (phase 3, [further down](#the-scripted-agent-and-the-sellers-phase-3)): the agent's own key asks the vault to pay, and the program decides.
+- **The AI shopper** (phase 4, [further down](#the-ai-shopper-phase-4)): Claude Haiku 5.5 decides what to buy, with the same agent key and the same vault.
 
 
 One page where the owner, with Phantom, controls the `agent_wallet` vault on **Solana devnet**: create it, set the caps, the sellers and the agent key, pause, deposit, fund the agent, withdraw, close. Devnet only: the RPC (`https://api.devnet.solana.com`) and the wallet chain (`solana:devnet`) are hard-coded.
@@ -31,7 +32,7 @@ Phantom must be on Devnet (turn on its testnet mode, then pick Devnet). Phantom 
 | `npm run build` | Production build into `dist/` |
 | `npm run smoke` | Headless test of the page's own code. See below. |
 | `npm run agent -- <command>` | The scripted agent and the sellers. See below. |
-| `npm run agent-selftest` | Offline checks of the agent and the sellers (34): no keys, no transactions |
+| `npm run agent-selftest` | Offline checks of the agent, the AI shopper's tool and prompt, and the sellers (46): no keys, no transactions, no API call |
 | `npm run devnet-check -- <owner address>` | Read-only check against devnet: reads the program, the owner's PDAs and Rules with the page's read path, then simulates the page's `initialize` (or `withdraw(0)` if the vault exists). Nothing is signed or sent. |
 
 ## `npm run smoke`
@@ -61,9 +62,10 @@ Not covered by `npm run smoke`: the React state in `App.tsx` and the forms' effe
 
 - `src/chain/`: everything that builds, simulates, signs-if-allowed and reads, with no browser code. The smoke test uses these files as they are. `flow.ts` is the review → sign gate; `confirm.ts` checks a sent signature's status.
 - `src/wallet.ts`: the Phantom connection and the v1/v0 senders.
-- `src/components/`: the read panel, the action forms, the confirmation panel, receipts.
+- `src/components/`: the read panel, the action forms, the confirmation panel, receipts, the live feed (`Feed.tsx`).
+- `src/chain/feed.ts`: the live feed's decoder. For each transaction on the vault's Rules account or vault, it decodes the agent_wallet instructions from their own bytes, names the key only if it signed, names errors from the IDL (never from log lines), and checks every "paid" against the balance changes. `src/useFeed.ts` polls it every 8 s.
 - `src/receipts.ts`: the receipts list in this browser's localStorage, keyed by the owner that paid (action, time, signature link, the programs it called, and confirmed / not confirmed yet / refused on-chain / expired / unknown). "Unknown" means the page stopped checking after 3 minutes without an expiry height: open it on Explorer.
-- `agent/`: the scripted agent and the sellers (phase 3).
+- `agent/`: the scripted agent and the sellers (phase 3), and the AI shopper `agent/shop.ts` (phase 4).
 
 ## The scripted agent and the sellers (phase 3)
 
@@ -107,3 +109,29 @@ Before `run`, set these on the owner page:
 - A seller accepts any confirmed payment to its address from the last 15 minutes, once. The payment isn't tied to who presents it.
 - The "used" list is lost when a seller restarts.
 
+## The AI shopper (phase 4)
+
+`npm run agent -- shop` gives Claude Haiku 5.5 (`claude-haiku-5-5`) one tool, `pay`, and a shopping task. Claude reads the four listings and decides what to buy. Every payment goes through the same agent key and vault as phase 3, so the program still decides. Claude can't type an amount or an address: the tool takes only a seller (one of the four names), an item and a reason, and pays what the seller asks at checkout.
+
+**The API key** goes in `app/.env`, which is git-ignored and blocked by the pre-commit hook. That hook also blocks any committed text that looks like an Anthropic key.
+
+```
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Only `shop` loads it, through `process.loadEnvFile`, and nothing prints it. Don't set it as a system-wide environment variable: other tools on the machine would pick it up.
+
+| Command | What it does |
+|---|---|
+| `npm run agent -- shop --task storm` | One shopping run. Presets: `rain` (the default), `storm`, `cheap`, or free text in quotes. Starts the sellers, checks devnet, the agent key and its fee money first. Saved to `../receipts/ai-runs.json`. |
+| `npm run agent -- shop --dry-run` | Claude decides, but nothing is paid. Saved to the git-ignored `.local/ai-dry-runs.json`. |
+| `npm run agent -- feed [--all] [--check]` | The live feed in the terminal, read from devnet with the page's decoder. `--check`: every saved receipt (rows and AI runs) must match the feed, and every payment request in the feed must be in a receipt. |
+
+**Free-text tasks on Windows:** npm runs scripts through cmd.exe, which escapes spaces after an apostrophe with `^`. `shop` refuses such a task; use a preset, or avoid apostrophes.
+
+**Limits on a run:** at most 6 payment requests and 12 model calls. Adaptive thinking (summaries saved), effort `medium`, no parallel tool calls. A run costs well under a cent at Haiku 5.5's list prices (about $0.0016 for the first one).
+
+**The live feed's limits:**
+- Recent activity only: the newest 40 transactions on each account. If one list is full, older lines from the other are left out, so nothing in view has a gap.
+- Anyone can push real lines out of view by sending junk transactions that mention the vault. Explorer has the full history.
+- Seller names are what the local sellers call themselves. They are fetched only on a page served from `localhost` and always shown next to the seller's address.

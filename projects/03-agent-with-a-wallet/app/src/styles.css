@@ -578,3 +578,52 @@ td.roles {
   justify-content: flex-end;
   margin-top: 18px;
 }
+
+/* Live feed */
+.feed {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+.feed-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.5rem 0.25rem;
+  border-top: 1px solid var(--line);
+}
+.feed-item:first-child {
+  border-top: none;
+}
+.feed-badge {
+  flex: 0 0 6.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.feed-badge.paid {
+  color: var(--ok);
+}
+.feed-badge.refused,
+.feed-badge.failed,
+.feed-badge.not-run {
+  color: var(--error);
+}
+.feed-badge.done {
+  color: var(--muted);
+}
+.feed-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.feed-item.fresh {
+  animation: feed-flash 3s ease-out;
+}
+@keyframes feed-flash {
+  from {
+    background: var(--warn-bg);
+  }
+  to {
+    background: transparent;
+  }
+}

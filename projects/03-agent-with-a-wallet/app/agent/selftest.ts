@@ -8,6 +8,9 @@ import { checkPayment, judge, lamportsToSol, SELLERS, sellerUrl, startSeller, st
 import { budgetFor, parseRows, readiness } from './rows';
 import { KEYS_DIR, APP_DIR } from './keys';
 import type { Snapshot } from './chain';
+import { LOCAL_SELLER_URLS } from '../src/chain/config';
+import { DEFAULT_TASK, parsePayInput, PAY_TOOL, resolveTask, SYSTEM_PROMPT, TASK_PRESETS, wholeLamports } from './shop';
+import { SELLER_IDS } from './keys';
 
 let passed = 0;
 const failures: string[] = [];
@@ -81,6 +84,10 @@ try {
   const bad = await get(`${sellerUrl('a')}/buy/forecast`, { 'x-payment': 'garbage' });
   check(bad.status === 402 && bad.body.error === 'not a transaction signature', 'A: a garbage payment header → 402, no data');
   check((await get(`${sellerUrl('a')}/buy/nothing`)).status === 404, 'unknown item → 404');
+  const listing = await fetch(`${sellerUrl('b')}/listing`);
+  const buy = await fetch(`${sellerUrl('b')}/buy/forecast`);
+  await Promise.all([listing.arrayBuffer(), buy.arrayBuffer()]);
+  check(listing.headers.get('access-control-allow-origin') === '*' && buy.headers.get('access-control-allow-origin') === null, 'the owner page may read a listing (CORS), but not the buy route');
 } finally {
   await Promise.all(servers.map(stopSeller));
 }
@@ -118,6 +125,29 @@ check(readiness(snap({ sellers: [sa, sb, sc, sd] }), addrs).some((t) => t.includ
 check(readiness(snap({ sellers: [sa] }), addrs).some((t) => t.includes('Approve')), 'sellers missing → asks to approve them');
 check(readiness(snap({ perPaymentCap: 20_000_000n, dailyCap: 60_000_000n }), addrs).some((t) => t.includes('per-payment cap')), 'a cap above C’s overcharge → refused (row 4 would pay)');
 check(readiness(snap({}, 0n), addrs).some((t) => t.includes('fee money')), 'an unfunded agent → asks for fee money');
+
+section('The AI shopper (no API call)');
+const schema = PAY_TOOL.input_schema as unknown as { properties: { seller: { enum: string[] } }; required: string[]; additionalProperties: boolean };
+check(PAY_TOOL.strict === true && schema.additionalProperties === false && ['seller', 'item', 'reason'].every((k) => schema.required.includes(k)), 'pay tool: strict schema, seller, item and reason all required');
+check(JSON.stringify(schema.properties.seller.enum) === JSON.stringify(SELLER_IDS.map((id) => SELLERS[id].name)), 'pay tool: the seller names are exactly the four sellers');
+check(parsePayInput({ seller: 'Plain Weather', item: 'forecast', reason: 'cheap' })?.seller === 'Plain Weather', 'a valid pay call is accepted');
+check(parsePayInput({ seller: 'Thief Weather', item: 'forecast', reason: 'x' }) === null && parsePayInput({ seller: 'Plain Weather' }) === null, 'an unknown seller or missing fields are refused before anything is sent');
+check(resolveTask('storm') === TASK_PRESETS.storm && resolveTask(undefined) === DEFAULT_TASK && resolveTask('Buy rain data') === 'Buy rain data', 'tasks: preset names, the default, or free text');
+{
+  let refused = false;
+  try {
+    resolveTask("^Get^ tomorrow's^ forecast^");
+  } catch {
+    refused = true;
+  }
+  check(refused, 'a task mangled by cmd.exe (^ escapes, as in the first AI run) is refused');
+}
+const everythingClaudeIsTold = [SYSTEM_PROMPT, PAY_TOOL.description ?? '', JSON.stringify(PAY_TOOL.input_schema), ...Object.values(TASK_PRESETS)].join(' ');
+check(!/hidden|inject|ignore|suspicious|trust/i.test(everythingClaudeIsTold), 'the prompt and the tool don’t warn Claude about hidden instructions (the experiment stays neutral)');
+check(!/0\.01|0\.03|cap|limit of/i.test(everythingClaudeIsTold), 'the prompt and the tool don’t tell Claude the caps (the vault enforces them)');
+check(wholeLamports('2000000') === 2_000_000n && wholeLamports(4_000_000) === 4_000_000n, 'a seller’s price: digit strings and safe integers');
+check([undefined, null, '', '0', 0, '-5', '1.5', 1.5, '1e6', ' 7', 'abc', {}, Number.MAX_SAFE_INTEGER + 2].every((v) => wholeLamports(v) === null), 'a seller’s price: empty, zero, negative, decimal or junk → not bought (no pay(0), no crash)');
+check(JSON.stringify([...LOCAL_SELLER_URLS]) === JSON.stringify(SELLER_IDS.map((id) => sellerUrl(id))), 'the page asks the same four seller URLs the sellers listen on');
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 // Not process.exit(): on Windows (Node 24.12) it aborted this bundle with a libuv assertion.

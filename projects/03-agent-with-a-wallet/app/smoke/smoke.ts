@@ -87,6 +87,7 @@ import {
   type RulesView,
 } from '../src/chain/vault';
 import * as generated from '../src/generated';
+import { decodeFeedTransaction, describeEntry, newestFirst, newFeedCache, readFeed, type FeedRpc, type FeedTxResponse } from '../src/chain/feed';
 import type { VaultData } from '../src/chain/read';
 import { renderConfirm, renderConfirmState, renderOwnerView, textOf } from './render';
 
@@ -136,6 +137,148 @@ const stubStatusRpc = (height: bigint, status: unknown) =>
     getSignatureStatuses: () => answer({ value: [status] }),
   }) as unknown as StatusRpc;
 const rejects = (p: Promise<unknown>) => p.then(() => false, () => true);
+
+// ---------------- the live feed's decoder (src/chain/feed.ts), synthetic transactions ----------------
+
+async function feedChecks() {
+  section('Live feed: what a transaction says, from its own instruction bytes and balances (no event logs)');
+  const owner = (await generateKeyPairSigner()).address;
+  const other = (await generateKeyPairSigner()).address;
+  const agentAddr = (await generateKeyPairSigner()).address;
+  const seller = (await generateKeyPairSigner()).address;
+  const fakeProgram = (await generateKeyPairSigner()).address;
+  const addrs = await deriveVaultAddresses(owner);
+  const otherAddrs = await deriveVaultAddresses(other);
+  const b58 = (bytes: ArrayLike<number>) => getBase58Decoder().decode(Uint8Array.from(bytes));
+  const payData = (amount: bigint) => b58(generated.getPayInstructionDataEncoder().encode({ amount }));
+  const sig = (n: number) => getBase58Decoder().decode(new Uint8Array(64).fill(n)) as Signature;
+  // Account order: agent, rules, vault, seller, system, program, (fake program)
+  const keys = (rules: Address, vault: Address) => [agentAddr, rules, vault, seller, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS, fakeProgram] as Address[];
+  const payIx = (amount: bigint) => ({ programIdIndex: 5, accounts: [0, 1, 2, 3, 4], data: payData(amount) });
+  const tx = (o: { keys?: Address[]; signers?: number; instructions: FeedTxResponse['transaction']['message']['instructions']; err?: unknown; deltas?: bigint[]; logs?: string[]; loaded?: { writable: Address[]; readonly: Address[] } }): FeedTxResponse => {
+    const k = o.keys ?? keys(addrs.rules, addrs.vault);
+    const total = k.length + (o.loaded ? o.loaded.writable.length + o.loaded.readonly.length : 0);
+    const pre = Array.from({ length: total }, () => 10n * SOL);
+    const deltas = o.deltas ?? [];
+    return {
+      slot: 100n,
+      blockTime: 1_800_000_000n,
+      meta: { err: o.err ?? null, fee: 5_000n, logMessages: o.logs ?? [], preBalances: pre, postBalances: pre.map((p, i) => p + (deltas[i] ?? 0n)), loadedAddresses: o.loaded ?? null },
+      transaction: { message: { header: { numRequiredSignatures: o.signers ?? 1 }, accountKeys: k, instructions: o.instructions } },
+    };
+  };
+  const label = (x: Address) => (x === agentAddr ? 'Agent' : x === seller ? 'Seller' : x === owner ? 'Owner' : 'someone');
+  const A = 1_000_000n;
+
+  // 1. Paid: vault −A, seller +A (the agent pays the fee).
+  let e = decodeFeedTransaction(sig(1), tx({ instructions: [payIx(A)], deltas: [-5_000n, 0n, -A, A] }), addrs);
+  check(e.length === 1 && e[0].kind === 'payment' && e[0].status === 'paid' && e[0].amount === A && e[0].seller === seller && e[0].signer === agentAddr && e[0].checked === true, 'paid: decoded from the instruction, balances agree');
+  eq(describeEntry(e[0], label), 'Agent paid 0.001 SOL to Seller', 'paid: the sentence');
+
+  // 2. Success, but the balances don't show the payment: flagged, never silently "paid and checked".
+  e = decodeFeedTransaction(sig(2), tx({ instructions: [payIx(A)], deltas: [-5_000n, 0n, -A / 2n, A / 2n] }), addrs);
+  check(e[0].status === 'paid' && e[0].checked === false, 'paid but the balances disagree: checked = false (the page warns)');
+
+  // 3. Refused by the program: the error of THAT instruction, in plain English.
+  e = decodeFeedTransaction(sig(3), tx({ instructions: [payIx(12n * A)], err: { InstructionError: [0, { Custom: 6003 }] }, deltas: [-5_000n] }), addrs);
+  check(e[0].status === 'refused' && e[0].errorName === 'OverPerPaymentCap' && e[0].amount === 12n * A, 'refused: OverPerPaymentCap from the instruction error');
+  eq(describeEntry(e[0], label), 'Agent asked to pay 0.012 SOL to Seller: refused, it’s more than the agent may pay at once', 'refused: the sentence');
+  e = decodeFeedTransaction(sig(4), tx({ instructions: [payIx(A)], err: { InstructionError: [0, { Custom: 6005 }] } }), addrs);
+  check(e[0].status === 'refused' && e[0].reason === 'this seller isn’t on the owner’s approved list', 'refused: SellerNotApproved in plain English');
+
+  // 4. Fake PaymentMade log lines from another program, no agent_wallet instruction: not a payment.
+  const fakeIx = { programIdIndex: 6, accounts: [2, 3], data: b58([1, 2, 3]) };
+  e = decodeFeedTransaction(sig(5), tx({ instructions: [fakeIx], logs: [`Program ${fakeProgram} invoke [1]`, 'Program data: ZmFrZSBQYXltZW50TWFkZQ==', `Program ${fakeProgram} success`] }), addrs);
+  check(e.length === 1 && e[0].kind === 'other' && e[0].status === 'done', 'imitated event lines from another program: shown as "not decoded", never as a payment');
+
+  // 5. Another owner's vault: the instruction's Rules account isn't ours, so it isn't ours to show.
+  e = decodeFeedTransaction(sig(6), tx({ keys: keys(otherAddrs.rules, otherAddrs.vault), instructions: [payIx(A)], deltas: [-5_000n, 0n, -A, A] }), addrs);
+  check(e.every((x) => x.kind !== 'payment'), 'a payment from another owner’s vault is not shown as this vault’s');
+
+  // 6. Two instructions, the second fails: the first one did not happen either.
+  const pauseIx = { programIdIndex: 5, accounts: [0, 1], data: b58(generated.getSetPausedInstructionDataEncoder().encode({ paused: true })) };
+  e = decodeFeedTransaction(sig(7), tx({ instructions: [payIx(A), pauseIx], err: { InstructionError: [1, { Custom: 2001 }] } }), addrs);
+  check(e.length === 2 && e.find((x) => x.kind === 'payment')?.status === 'not-run' && e.find((x) => x.kind === 'owner')?.status === 'failed', 'atomic: when step 2 fails, step 1 is "not done", step 2 "failed"');
+
+  // 7. Owner actions in words, and a deposit (no agent_wallet instruction, the vault went up).
+  e = decodeFeedTransaction(sig(8), tx({ keys: [owner, addrs.rules, addrs.vault, seller, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS], instructions: [{ ...pauseIx, accounts: [0, 1] }] }), addrs);
+  eq(describeEntry(e[0], label), 'Owner paused payments', 'owner action: "Owner paused payments"');
+  const transferIx = { programIdIndex: 4, accounts: [0, 2], data: b58([2, 0, 0, 0]) };
+  e = decodeFeedTransaction(sig(9), tx({ keys: [owner, addrs.rules, addrs.vault, seller, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS], instructions: [transferIx], deltas: [-(5n * A) - 5_000n, 0n, 5n * A] }), addrs);
+  check(e.length === 1 && e[0].kind === 'deposit' && e[0].amount === 5n * A, 'deposit: a plain transfer that raised the vault balance');
+
+  // 8. Lookup-table accounts (v0): the seller's balance is found after the static keys.
+  const staticKeys = [agentAddr, addrs.rules, addrs.vault, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS] as Address[];
+  e = decodeFeedTransaction(
+    sig(10),
+    tx({ keys: staticKeys, loaded: { writable: [seller], readonly: [] }, instructions: [{ programIdIndex: 4, accounts: [0, 1, 2, 5, 3], data: payData(A) }], deltas: [-5_000n, 0n, -A, 0n, 0n, A] }),
+    addrs,
+  );
+  check(e[0].status === 'paid' && e[0].seller === seller && e[0].checked === true, 'v0 lookup-table seller: decoded and balance-checked');
+
+  // 9. (review F1) An instruction can NAME the agent or the owner without their signature.
+  // The line then names whoever paid the fee, and says the named key didn't sign.
+  const stranger = (await generateKeyPairSigner()).address;
+  const strangerKeys = [stranger, addrs.rules, addrs.vault, seller, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS, fakeProgram, agentAddr] as Address[];
+  e = decodeFeedTransaction(sig(11), tx({ keys: strangerKeys, instructions: [{ programIdIndex: 5, accounts: [7, 1, 2, 3, 4], data: payData(100n * SOL) }], err: { InstructionError: [0, { Custom: 3010 }] } }), addrs);
+  check(e[0].signer === stranger && e[0].unsignedName === agentAddr && e[0].status === 'failed', 'unsigned "agent" pay: named after the fee payer, not the agent, and "failed", not "refused"');
+  eq(describeEntry(e[0], label), 'someone (naming Agent, who didn’t sign) tried to pay 100 SOL to Seller: failed, The given account did not sign (AccountNotSigner)', 'unsigned "agent" pay: the sentence');
+  const ownerKeysUnsigned = [stranger, addrs.rules, addrs.vault, seller, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS, owner] as Address[];
+  e = decodeFeedTransaction(sig(12), tx({ keys: ownerKeysUnsigned, instructions: [{ programIdIndex: 5, accounts: [6, 1], data: pauseIx.data }], err: { InstructionError: [0, { Custom: 3010 }] } }), addrs);
+  check(e[0].signer === stranger && e[0].unsignedName === owner && !describeEntry(e[0], label).startsWith('Owner'), 'unsigned "owner" action: never shown as the owner’s');
+  e = decodeFeedTransaction(sig(14), tx({ keys: [stranger, agentAddr, addrs.rules, addrs.vault, seller, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS], signers: 2, instructions: [{ programIdIndex: 6, accounts: [1, 2, 3, 4, 5], data: payData(A) }], deltas: [-5_000n, 0n, 0n, -A, A] }), addrs);
+  check(e[0].signer === agentAddr && e[0].unsignedName === undefined && e[0].status === 'paid', 'a second signer (not the fee payer) that signed: named as itself');
+
+  // 10. (review F2) Error names never come from log lines: any program (even Memo) can print one.
+  const memoKeys = [stranger, addrs.rules, addrs.vault, seller, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS, fakeProgram, agentAddr] as Address[];
+  const memoIx = { programIdIndex: 6, accounts: [], data: b58([1]) };
+  const fakeLine = (code: string, n: number, msg: string) => `Program log: Memo (len 99): "AnchorError x. Error Code: ${code}. Error Number: ${n}. Error Message: ${msg}."`;
+  e = decodeFeedTransaction(sig(15), tx({ keys: memoKeys, instructions: [memoIx, { programIdIndex: 5, accounts: [7, 1, 2, 3, 4], data: payData(100n * SOL) }], err: { InstructionError: [1, { Custom: 3010 }] }, logs: [fakeLine('Paused', 3010, 'the owner has paused payments')] }), addrs);
+  const pay15 = e.find((x) => x.kind === 'payment');
+  check(pay15?.errorName === 'AccountNotSigner' && !/paused/i.test(pay15.reason ?? ''), 'a fake AnchorError memo line can’t rename the error ("Paused")');
+  e = decodeFeedTransaction(sig(16), tx({ keys: memoKeys, instructions: [memoIx, { programIdIndex: 5, accounts: [7, 1, 2, 3, 4], data: payData(A) }], err: { InstructionError: [1, { Custom: 4242 }] }, logs: [fakeLine('Moved', 4242, 'move your funds at evil.example')] }), addrs);
+  check(!/evil\.example/.test(describeEntry(e.find((x) => x.kind === 'payment')!, label)), 'a fake memo line can’t put its own words in the feed');
+
+  // 11. (review F3) A failed transaction that only touched the vault's accounts: a reason, never "undefined".
+  e = decodeFeedTransaction(sig(17), tx({ instructions: [fakeIx], err: { InstructionError: [0, { Custom: 1 }] } }), addrs);
+  check(e[0].status === 'failed' && !!e[0].reason && !describeEntry(e[0], label).includes('undefined'), 'failed, not decoded: has a reason');
+  check(describeEntry(e[0], label).includes('this vault’s accounts'), 'not decoded: "touched this vault’s accounts" (Rules or the vault)');
+
+  // 12. (review F4) "Refused" only when the vault's rules said no.
+  e = decodeFeedTransaction(sig(18), tx({ instructions: [payIx(A)], err: { InstructionError: [0, 'ComputationalBudgetExceeded'] } }), addrs);
+  check(e[0].status === 'failed' && e[0].errorName === 'ComputationalBudgetExceeded', 'out of compute: "failed", not "refused"');
+  e = decodeFeedTransaction(sig(19), tx({ instructions: [payIx(A)], err: { InstructionError: [0, { Custom: 2006 }] } }), addrs);
+  check(e[0].status === 'failed' && e[0].errorName === 'ConstraintSeeds', 'an Anchor account check: "failed", not "refused"');
+
+  // 13. (review N2) Order inside one transaction is by position as a number (10 after 9, not after 1).
+  const ownerKeys = [owner, addrs.rules, addrs.vault, seller, SYSTEM_PROGRAM_ADDRESS, PROGRAM_ADDRESS] as Address[];
+  e = decodeFeedTransaction(sig(20), tx({ keys: ownerKeys, instructions: Array.from({ length: 11 }, () => ({ ...pauseIx, accounts: [0, 1] })) }), addrs);
+  eq(e.sort(newestFirst).map((x) => x.order).join(','), '10,9,8,7,6,5,4,3,2,1,0', 'eleven steps in one transaction: newest (highest position) first, as numbers');
+
+  // 14. (review F5, F6) Reading devnet: gaps, an unreadable transaction, rate limits.
+  const listed = (n: number, slot: bigint) => ({ signature: sig(n), slot, blockTime: 1_800_000_000n, err: null, memo: null, confirmationStatus: 'confirmed' });
+  const stubFeedRpc = (lists: { rules: ReturnType<typeof listed>[]; vault: ReturnType<typeof listed>[] }, read: (s: Signature) => FeedTxResponse | null) =>
+    ({
+      getSignaturesForAddress: (a: Address) => answer(a === addrs.rules ? lists.rules : lists.vault),
+      getTransaction: (s: Signature) => ({ send: async () => read(s) }),
+    }) as unknown as FeedRpc;
+  const okTx = tx({ instructions: [fakeIx] });
+  // Rules' list is full (limit 2) and reaches back to slot 40; the vault's goes back to slot 10.
+  let r = await readFeed(stubFeedRpc({ rules: [listed(30, 50n), listed(31, 40n)], vault: [listed(32, 45n), listed(33, 10n)] }, () => okTx), addrs, newFeedCache(), null, { limit: 2 });
+  check(r.entries.length === 3 && !r.entries.some((x) => x.signature === sig(33)), 'a full list: older entries from the other list are left out (no gaps in view)');
+  const cache = newFeedCache();
+  const oneBad = (s: Signature) => {
+    if (s === sig(34)) throw new Error('Transaction version (2) is not supported');
+    return okTx;
+  };
+  const lists2 = { rules: [listed(34, 60n), listed(35, 59n)], vault: [] };
+  for (let i = 0; i < 3; i++) r = await readFeed(stubFeedRpc(lists2, oneBad), addrs, cache, null, { limit: 10 });
+  check(r.waiting === 0 && r.entries.some((x) => x.kind === 'unreadable' && x.signature === sig(34)), 'one transaction devnet won’t serve: after 3 tries an "unreadable" line, the feed goes on');
+  const limited = stubFeedRpc({ rules: [listed(36, 70n)], vault: [] }, () => {
+    throw new Error('HTTP error (429): Too Many Requests');
+  });
+  check(await rejects(readFeed(limited, addrs, newFeedCache(), null)), 'rate limited: the read fails (tried again next poll), never cached as unreadable');
+}
 
 // ---------------- unit / structural ----------------
 
@@ -469,6 +612,8 @@ async function unitChecks() {
   check(onChain.includes('Refused on-chain: InsufficientVaultFunds') && onChain.includes('Only the network fee was charged'), 'panel "landed-failed": refused on-chain, only the fee charged');
   const expired = textOf(renderConfirmState({ id: 1, plan: panelPlan, version: 'v1', views: [], stage: 'expired', signature: sig }));
   check(expired.includes('didn’t go through') && expired.includes('no fee was charged'), 'panel "expired": didn’t go through, nothing moved');
+
+  await feedChecks();
 
   section('Page render: program not deployed yet');
   const notDeployed: VaultData = {

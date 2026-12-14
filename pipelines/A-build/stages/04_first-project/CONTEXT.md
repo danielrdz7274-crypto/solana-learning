@@ -1,4 +1,4 @@
-# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-14: step 3, the build: phase 3 of 5 done, the nine attack rows run on devnet by a scripted agent, 25 of 25 attempts as the spec expects. Plan: `output/plan-agent-with-a-wallet.md`)
+# A·04 — First real project · Status: 🟡 IN PROGRESS (2026-12-14: step 3, the build: phase 4 of 5 done. Claude Haiku shopped through the vault on devnet: it ignored the hidden instruction, and the vault refused the overcharge. The owner saw both on the page's live feed, read from devnet. Next: phase 5, the README, the video and the wrap-up. Plan: `output/plan-agent-with-a-wallet.md`)
 
 ## Purpose
 One small, real thing another person could use, shipped with a demo and posted.

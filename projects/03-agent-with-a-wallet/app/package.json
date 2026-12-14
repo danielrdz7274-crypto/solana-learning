@@ -15,6 +15,7 @@
     "agent-selftest": "vite build --ssr agent/selftest.ts --outDir .local/agent-selftest-build --emptyOutDir --logLevel warn && node .local/agent-selftest-build/selftest.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
     "@solana-program/system": "0.16.0",
     "@solana/kit": "8.6.0",
     "@solana/kit-plugin-rpc": "0.23.0",

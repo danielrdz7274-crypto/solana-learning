@@ -26,5 +26,13 @@ export const BASE_FEE_PER_SIGNATURE = 5_000n;
 // lost confirmation is the one exception: every 4 s, for a minute or two. See App.tsx.)
 export const POLL_INTERVAL_MS = 20_000;
 
+// The four local demo sellers (agent/sellers.ts). The feed asks their /listing for a name to
+// show next to each seller's address; if they aren't running, it shows addresses only.
+export const LOCAL_SELLER_URLS = ['http://127.0.0.1:4101', 'http://127.0.0.1:4102', 'http://127.0.0.1:4103', 'http://127.0.0.1:4104'] as const;
+
+// The live feed asks devnet for new transactions every 8 s while the tab is visible: two
+// small calls, plus one per new transaction.
+export const FEED_POLL_MS = 8_000;
+
 export const explorerTx = (signature: string) => `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
 export const explorerAddress = (addr: string) => `https://explorer.solana.com/address/${addr}?cluster=devnet`;

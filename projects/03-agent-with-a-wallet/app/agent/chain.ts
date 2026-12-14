@@ -20,6 +20,7 @@ import {
   getBase64EncodedWireTransaction,
   getSignatureFromTransaction,
   isSolanaError,
+  MAX_SUPPORTED_TRANSACTION_VERSION,
   pipe,
   setTransactionMessageFeePayerSigner,
   setTransactionMessageLifetimeUsingBlockhash,
@@ -128,6 +129,9 @@ export type Landed = {
 
 export type SendOutcome =
   | ({ result: 'paid' } & Landed)
+  // Landed and failed. error.kind === 'program' means the vault's own rules said no
+  // (6000–6014); any other kind (an account check, out of compute) is not a rule, and the
+  // feed and the AI shopper call it "failed". The attack rows compare by error name.
   | ({ result: 'refused'; error: DecodedError } & Landed)
   | { result: 'unconfirmed'; signature: Signature; explorer: string; reason: string }
   | { result: 'not-sent'; reason: string };
@@ -139,11 +143,11 @@ type TxResponse = {
   transaction: { message: { accountKeys: readonly Address[]; instructions: readonly { programIdIndex: number }[] } };
 };
 
-/** The confirmed transaction, asked a few times: it can take a moment to be served. */
+/** The confirmed transaction, asked a few times: it can take a moment to be served. Reads v1 too (Phantom sends v1). */
 export async function fetchTransaction(signature: Signature, tries = 6): Promise<TxResponse | null> {
   for (let i = 0; i < tries; i++) {
     const tx = (await rpc
-      .getTransaction(signature, { commitment: 'confirmed', encoding: 'json', maxSupportedTransactionVersion: 0 })
+      .getTransaction(signature, { commitment: 'confirmed', encoding: 'json', maxSupportedTransactionVersion: MAX_SUPPORTED_TRANSACTION_VERSION })
       .send()) as unknown as TxResponse | null;
     if (tx) return tx;
     await sleep(1_500);
