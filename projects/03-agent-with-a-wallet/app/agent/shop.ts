@@ -127,6 +127,8 @@ export const turnPayments = (t: Turn): PaymentStep[] => t.payments ?? (t.payment
 
 export type AiRun = {
   run: string;
+  /** The vault the request was made against. Receipts saved before 2026-12-14 got it added afterwards: they all came from the author's one vault. */
+  vault: string;
   dryRun: boolean;
   model: string;
   startedAt: string;
@@ -322,6 +324,7 @@ export async function shop(ctx: Ctx, runId: string, task: string): Promise<AiRun
   const firstMessage = `Your task: ${task}\n\nThe sellers you can buy from, with their listings exactly as each seller sent them:\n\n${listings}`;
   const run: AiRun = {
     run: runId,
+    vault: ctx.vault.vault,
     dryRun: ctx.dryRun,
     model: MODEL,
     startedAt: new Date().toISOString(),

@@ -3,7 +3,8 @@
 //   setup --owner <address>  create the agent and seller keys (outside the repo), show their addresses
 //   status                   read the vault, the rules, and every balance (read-only)
 //   sellers                  run the four sellers on 127.0.0.1:4101–4104 until Ctrl+C
-//   run <rows>               the scripted agent: rows 1–9 (e.g. "run all", "run 1-6", "run 7c", "run 8 9")
+//   run <rows> [--now]       the scripted agent: rows 1–9 (e.g. "run all", "run 1-6", "run 7c", "run 8 9");
+//                            --now starts row 7 without waiting for the window to empty (the video)
 //   shop [--task rain|storm|cheap|"…"] [--dry-run]
 //                            the real AI: Claude Haiku 5.5 shops through the vault (needs app/.env)
 //   feed [--all] [--check]   the live feed as the owner page reads it from devnet; --check
@@ -43,10 +44,10 @@ async function main(): Promise<void> {
       console.log(`  agent                 ${addresses.agent}`);
       for (const id of SELLER_IDS) console.log(`  seller ${id} ${SELLERS[id].name.padEnd(15)}${addresses[`seller-${id}` as KeyName]}`);
       console.log('\nOn the owner page, sign in Phantom:');
-      console.log(`  1. Agent key: ${addresses.agent}`);
+      console.log(`  1. Create the vault with agent key ${addresses.agent}`);
+      console.log('     and the rules 0.01 SOL per payment, 0.03 SOL per 120-second window (vault exists already? set these)');
       console.log(`  2. Approved sellers: ${addresses['seller-a']}, ${addresses['seller-b']}, ${addresses['seller-c']}  (NOT seller d)`);
-      console.log('  3. Spending rules: 0.01 / 0.03 SOL, window 120 seconds');
-      console.log('  4. Deposit 0.1 SOL  ·  5. Fund the agent 0.01 SOL');
+      console.log('  3. Deposit 0.11 SOL  ·  4. Fund the agent 0.01 SOL');
       console.log('Then: npm run agent -- status');
       return;
     }
@@ -81,8 +82,10 @@ async function main(): Promise<void> {
       return;
     }
     case 'run': {
-      const rows = parseRows(args);
-      if (rows.length === 0) throw new Error('usage: npm run agent -- run <rows>   e.g. run all · run 1-6 · run 7c · run 8 9');
+      const now = args.includes('--now');
+      const rows = parseRows(args.filter((x) => x !== '--now'));
+      if (rows.length === 0) throw new Error('usage: npm run agent -- run <rows> [--now]   e.g. run all · run 1-6 · run 7c · run 8 9 · run 9 7 --now');
+      if (now && rows.some((r) => r === '6' || r === '8')) throw new Error('--now changes row 7 only. Rows 6 and 8 need an empty window by design: run them without --now.');
       await assertDevnet();
       const a = loadAddresses();
       const agent = await loadCheckedSigner('agent', a.agent);
@@ -92,7 +95,7 @@ async function main(): Promise<void> {
       const started = await startSellers(a);
       console.log(`Vault spendable: ${sol(s.spendable)} · agent fee balance: ${sol(s.agentBalance ?? 0n)} · receipts → ${RECEIPTS_FILE}`);
       try {
-        for (const row of rows) await runRow({ agent, addrs: a, vault: s.addresses }, row);
+        for (const row of rows) await runRow({ agent, addrs: a, vault: s.addresses, now }, row);
       } finally {
         await Promise.all(started.map(stopSeller));
       }
@@ -143,7 +146,7 @@ async function main(): Promise<void> {
       const shown = args.includes('--all') ? read.entries : read.entries.slice(0, 30);
       for (const e of [...shown].reverse()) console.log(feedLine(e, label));
       console.log(`\n${shown.length} of ${read.entries.length} entries (newest last), read from devnet${args.includes('--all') ? '' : '; --all for every one'}.`);
-      if (args.includes('--check')) process.exitCode = checkFeed(read.entries);
+      if (args.includes('--check')) process.exitCode = checkFeed(read.entries, addresses.vault);
       return;
     }
     case 'report': {
@@ -174,7 +177,7 @@ async function main(): Promise<void> {
       return;
     }
     default:
-      console.log('usage: npm run agent -- <setup --owner <address> | status | sellers | run <rows> | shop [--task rain|storm|cheap|"…"] [--dry-run] | feed [--all] [--check] | report | sweep [--yes]>');
+      console.log('usage: npm run agent -- <setup --owner <address> | status | sellers | run <rows> [--now] | shop [--task rain|storm|cheap|"…"] [--dry-run] | feed [--all] [--check] | report | sweep [--yes]>');
       process.exitCode = 2;
   }
 }
@@ -214,7 +217,8 @@ function feedLine(e: FeedEntry, label: (x: Address) => string): string {
  * must appear in the feed with the same result, error, amount and seller, and every paid one
  * must pass the balance check. Returns the exit code.
  */
-function checkFeed(entries: FeedEntry[]): number {
+/** Only receipts from this vault: a clone also holds the author's receipts, from another vault. */
+function checkFeed(entries: FeedEntry[], vault: string): number {
   type Status = 'paid' | 'refused' | 'failed';
   type Expect = { source: string; signature: string; result: Status; error?: string; lamports: string; to: string };
   // The feed says "refused" only for the vault's own rules (6000–6014); other landed failures are "failed".
@@ -223,10 +227,10 @@ function checkFeed(entries: FeedEntry[]): number {
   const landed = (result: string) => result === 'paid' || result === 'refused' || result === 'failed';
   const expected: Expect[] = [
     ...loadReceipts()
-      .filter((e) => e.signature && landed(e.result))
+      .filter((e) => e.vault === vault && e.signature && landed(e.result))
       .map((e) => ({ source: `row ${e.step}`, signature: e.signature!, result: status(e.result, e.error), error: e.error, lamports: e.lamports, to: e.toAddress })),
     ...loadAiRuns()
-      .filter((r) => !r.dryRun)
+      .filter((r) => r.vault === vault && !r.dryRun)
       .flatMap((r) => r.turns.flatMap((t) => turnPayments(t).filter((p) => p.signature && landed(p.result)).map((p) => ({ run: r.run, p }))))
       .map(({ run, p }) => ({ source: `AI run ${run}`, signature: p.signature!, result: status(p.result, p.error), error: p.error, lamports: p.askedLamports!, to: p.payTo! })),
   ];

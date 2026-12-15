@@ -9,7 +9,7 @@
 //    package from the npm registry; this script then checks the tarball's sha512 against
 //    the `integrity` pinned in package-lock.json, and refuses it if they differ.
 //
-// Pass --no-e2e to skip both (the unit checks need neither).
+// Pass --no-e2e to skip both (the unit checks need neither): `npm run smoke:unit` does that.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -46,14 +46,15 @@ if (process.platform === 'win32') {
     console.error(`smoke-setup: couldn't read ~/${SO_IN_MIRROR} in WSL: ${String(r.stderr ?? r.error ?? '').trim()}`);
   }
 } else {
-  const source = join(homedir(), SO_IN_MIRROR);
-  if (existsSync(source)) {
+  // The WSL-style mirror first, then this repo's own build (`anchor test` from the repo on Linux).
+  const source = [join(homedir(), SO_IN_MIRROR), join(appDir, '..', 'target', 'deploy', 'agent_wallet.so')].find((p) => existsSync(p));
+  if (source) {
     copyFileSync(source, soOut);
     copied = true;
   }
 }
 if (!existsSync(soOut)) {
-  console.error('smoke-setup: no program binary. Build it first (scripts/wsl-run.sh anchor build), or run with --no-e2e.');
+  console.error('smoke-setup: no program binary. Build it first (`anchor build`, or scripts/wsl-run.sh anchor build on Windows), or run the unit checks only: npm run smoke:unit');
   process.exit(1);
 }
 const so = readFileSync(soOut);

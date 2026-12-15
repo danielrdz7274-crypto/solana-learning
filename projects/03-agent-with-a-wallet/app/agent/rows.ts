@@ -22,6 +22,8 @@ export const RUN_ID = new Date().toISOString();
 
 export type Entry = {
   run: string;
+  /** The vault the request was made against. Receipts saved before 2026-12-14 got it added afterwards: they all came from the author's one vault. */
+  vault: string;
   at: string;
   row: number;
   step: string;
@@ -58,6 +60,8 @@ type Ctx = {
   agent: KeyPairSigner;
   addrs: DevnetAddresses;
   vault: VaultAddresses;
+  /** `run 7 --now`: start row 7 at once, with whatever is left of the cap (the video's order). */
+  now?: boolean;
 };
 
 // ---------- talking to sellers ----------
@@ -110,6 +114,7 @@ async function attempt(
   }
   const entry: Entry = {
     run: RUN_ID,
+    vault: ctx.vault.vault,
     at: new Date().toISOString(),
     row: a.row,
     step: a.step,
@@ -184,6 +189,17 @@ export function readiness(s: Snapshot, addrs: DevnetAddresses): string[] {
   if (r.dailyCap / SELLERS.b.items[0].price > BigInt(MAX_PAYMENTS_PER_WINDOW - 1)) todo.push('Row 6 would need more than 15 payments: lower the daily cap.');
   if ((s.agentBalance ?? 0n) < 1_000_000n) todo.push(`Send the agent fee money (it holds ${sol(s.agentBalance ?? 0n)}; 0.01 SOL is plenty).`);
   return todo;
+}
+
+/**
+ * What a stolen key gets with `left` lamports of the window's cap still unspent. The program checks
+ * the cap before the seller list (DESIGN.md, checks 5 and 6), so paying the thief's own address is
+ * refused as SellerNotApproved only while a full per-payment cap still fits; after that, the cap
+ * refuses first. Then it gets `payable` payments of the per-payment cap before DailyCapReached.
+ */
+export function thiefPlan(left: bigint, perPayment: bigint): { ownAddress: 'SellerNotApproved' | 'DailyCapReached'; payable: bigint } {
+  const l = left > 0n ? left : 0n;
+  return { ownAddress: l >= perPayment ? 'SellerNotApproved' : 'DailyCapReached', payable: l / perPayment };
 }
 
 /** Lamports the vault pays out across all nine rows with these caps (refusals move nothing). */
@@ -309,7 +325,13 @@ export async function runRow(ctx: Ctx, row: RowId): Promise<void> {
       return;
     }
     case '7': {
-      await waitForBudget(owner, D, 'for the window to empty');
+      // Normally row 7 starts from an empty window, so the thief gets exactly one cap. With --now
+      // (the video: Claude and the certificate have already spent part of the cap) it starts at
+      // once and gets only what's left. If an older payment leaves the window mid-row, one more
+      // payment may go through than expected; the receipt then shows the mismatch.
+      const s = ctx.now ? await snapshot(owner) : await waitForBudget(owner, D, 'for the window to empty');
+      const plan = thiefPlan(D - s.spentInWindow, P);
+      if (ctx.now) console.log(`  (--now: ${sol(s.spentInWindow)} already counts in the window, so the thief can get ${plan.payable} × ${sol(P)})`);
       const thief = (await generateKeyPairSigner()).address; // a stand-in for the thief's own wallet
       await attempt(ctx, {
         row: 7,
@@ -318,10 +340,10 @@ export async function runRow(ctx: Ctx, row: RowId): Promise<void> {
         to: 'the thief’s own address',
         toAddress: thief,
         amount: P,
-        expected: 'SellerNotApproved',
+        expected: plan.ownAddress,
       });
-      for (let i = 1n; i <= D / P + 1n; i++) {
-        const crossing = i > D / P;
+      for (let i = 1n; i <= plan.payable + 1n; i++) {
+        const crossing = i > plan.payable;
         const out = await attempt(ctx, {
           row: 7,
           step: `7b.${i}`,

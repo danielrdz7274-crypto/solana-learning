@@ -10,6 +10,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p smoke/tsconfig.json && tsc --noEmit -p agent/tsconfig.json",
     "smoke": "node scripts/smoke-setup.mjs && vite build --ssr smoke/smoke.ts --outDir .local/smoke-build --emptyOutDir --logLevel warn && node scripts/smoke-run.mjs",
+    "smoke:unit": "node scripts/smoke-setup.mjs --no-e2e && vite build --ssr smoke/smoke.ts --outDir .local/smoke-build --emptyOutDir --logLevel warn && node scripts/smoke-run.mjs --no-e2e",
     "devnet-check": "vite build --ssr smoke/devnet-check.ts --outDir .local/devnet-check-build --emptyOutDir --logLevel warn && node .local/devnet-check-build/devnet-check.js",
     "agent": "vite build --ssr agent/cli.ts --outDir .local/agent-build --emptyOutDir --logLevel warn && node .local/agent-build/cli.js",
     "agent-selftest": "vite build --ssr agent/selftest.ts --outDir .local/agent-selftest-build --emptyOutDir --logLevel warn && node .local/agent-selftest-build/selftest.js"

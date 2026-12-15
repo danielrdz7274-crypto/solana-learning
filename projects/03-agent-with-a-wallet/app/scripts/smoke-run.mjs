@@ -1,7 +1,7 @@
 // Runs the bundled smoke test (.local/smoke-build/smoke.js, built by `npm run smoke`).
 // The unit checks run right here. The end-to-end part needs LiteSVM's native module, which
 // has no Windows build: on Windows it runs inside WSL with WSL's Node (nvm), on Linux here.
-// Pass --no-e2e (or SMOKE_NO_E2E=1) to run the unit checks only.
+// Pass --no-e2e (or SMOKE_NO_E2E=1) to run the unit checks only: `npm run smoke:unit` does that.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,7 +45,7 @@ if (process.platform === 'linux') {
   e2e = spawnSync('wsl', ['--cd', appDir, '-e', 'bash', '-l', '-s'], { input: script, stdio: ['pipe', 'inherit', 'inherit'] });
   if (e2e.error) console.error(`smoke-run: couldn't start WSL: ${e2e.error.message}`);
 } else {
-  console.error(`smoke-run: LiteSVM has no build for ${process.platform} here. Run with --no-e2e.`);
+  console.error(`smoke-run: LiteSVM has no build for ${process.platform} here. Run the unit checks only: npm run smoke:unit`);
   process.exit(1);
 }
 process.exit(e2e.status ?? 1);

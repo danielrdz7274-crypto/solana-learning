@@ -1,6 +1,6 @@
 # Design: the `agent_wallet` program
 
-_Phase 1 design, decided 2026-12-10 and revised the same day after two independent audits (reports in `pipelines/A-build/stages/04_first-project/output/phase1/`). Spec and build plan: `pipelines/A-build/stages/04_first-project/output/`._
+_Phase 1 design, decided 2026-12-10 and revised the same day after two independent audits (reports: [phase 1 reviews](https://github.com/danielrdz7274-crypto/solana-learning/tree/main/pipelines/A-build/stages/04_first-project/output/phase1)). Spec and build plan: [stage output](https://github.com/danielrdz7274-crypto/solana-learning/tree/main/pipelines/A-build/stages/04_first-project/output)._
 _Unaudited learning project. Devnet only._
 
 ## What the program does

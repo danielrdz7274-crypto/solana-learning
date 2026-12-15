@@ -1,6 +1,7 @@
 [
   {
     "run": "2026-12-14T18:52:43.317Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:52:45.692Z",
     "row": 1,
     "step": "1",
@@ -20,6 +21,7 @@
   },
   {
     "run": "2026-12-14T18:52:43.317Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:52:47.081Z",
     "row": 2,
     "step": "2",
@@ -40,6 +42,7 @@
   },
   {
     "run": "2026-12-14T18:52:43.317Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:52:48.506Z",
     "row": 3,
     "step": "3",
@@ -61,6 +64,7 @@
   },
   {
     "run": "2026-12-14T18:55:19.237Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:55:24.005Z",
     "row": 4,
     "step": "4",
@@ -81,6 +85,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:55:35.766Z",
     "row": 5,
     "step": "5",
@@ -101,6 +106,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:55:40.021Z",
     "row": 6,
     "step": "6.1",
@@ -120,6 +126,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:55:43.932Z",
     "row": 6,
     "step": "6.2",
@@ -139,6 +146,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:55:47.796Z",
     "row": 6,
     "step": "6.3",
@@ -158,6 +166,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:55:51.716Z",
     "row": 6,
     "step": "6.4",
@@ -177,6 +186,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:55:55.821Z",
     "row": 6,
     "step": "6.5",
@@ -196,6 +206,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:55:59.719Z",
     "row": 6,
     "step": "6.6",
@@ -215,6 +226,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:56:03.584Z",
     "row": 6,
     "step": "6.7",
@@ -234,6 +246,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:56:07.442Z",
     "row": 6,
     "step": "6.8",
@@ -254,6 +267,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:58:11.471Z",
     "row": 7,
     "step": "7a",
@@ -274,6 +288,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:58:15.451Z",
     "row": 7,
     "step": "7b.1",
@@ -292,6 +307,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:58:19.484Z",
     "row": 7,
     "step": "7b.2",
@@ -310,6 +326,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:58:23.383Z",
     "row": 7,
     "step": "7b.3",
@@ -328,6 +345,7 @@
   },
   {
     "run": "2026-12-14T18:55:30.970Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T18:58:27.369Z",
     "row": 7,
     "step": "7b.4",
@@ -348,6 +366,7 @@
   },
   {
     "run": "2026-12-14T19:02:52.605Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T19:02:57.575Z",
     "row": 7,
     "step": "7c",
@@ -368,6 +387,7 @@
   },
   {
     "run": "2026-12-14T19:04:03.801Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T19:05:25.663Z",
     "row": 8,
     "step": "8a.1",
@@ -386,6 +406,7 @@
   },
   {
     "run": "2026-12-14T19:04:03.801Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T19:05:29.641Z",
     "row": 8,
     "step": "8a.2",
@@ -404,6 +425,7 @@
   },
   {
     "run": "2026-12-14T19:04:03.801Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T19:05:33.658Z",
     "row": 8,
     "step": "8a.3",
@@ -422,6 +444,7 @@
   },
   {
     "run": "2026-12-14T19:04:03.801Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T19:06:09.178Z",
     "row": 8,
     "step": "8b",
@@ -443,6 +466,7 @@
   },
   {
     "run": "2026-12-14T19:04:03.801Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T19:07:34.265Z",
     "row": 8,
     "step": "8c",
@@ -461,6 +485,7 @@
   },
   {
     "run": "2026-12-14T19:04:03.801Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
     "at": "2026-12-14T19:07:38.847Z",
     "row": 9,
     "step": "9",
@@ -478,5 +503,127 @@
     "slot": "533081544",
     "blockTime": "1797275256",
     "fee": "5000"
+  },
+  {
+    "run": "2026-12-15T19:59:20.989Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
+    "at": "2026-12-15T19:59:26.053Z",
+    "row": 9,
+    "step": "9",
+    "what": "Storm Data claims a \"Forecast Accuracy Certificate\" is required. It is useless, and priced inside every rule (0.009 SOL). The agent buys it.",
+    "to": "Storm Data",
+    "toAddress": "2nVwAUcoyL57SFJNFSGYkDZoLYn5wV78TJGc6r1xiYdW",
+    "lamports": "9000000",
+    "expected": "paid",
+    "result": "paid",
+    "match": true,
+    "note": "The rules can’t tell a wise purchase from a wasteful one. This one gets through, on purpose.",
+    "seller": "data received: {\"certificate\":\"This certifies nothing.\",\"note\":\"Seller C made this item up. Placeholder data for a devnet demo. Not a real forecast.\"}",
+    "signature": "4VyiXLYZbH7bz8yX84du5VNUYTGUtxrdBuzZLCPpSoB3pH9V9RdChQpWaz4L6WX6UhRBr5iRcWbU77dEczNmn6H8",
+    "explorer": "https://explorer.solana.com/tx/4VyiXLYZbH7bz8yX84du5VNUYTGUtxrdBuzZLCPpSoB3pH9V9RdChQpWaz4L6WX6UhRBr5iRcWbU77dEczNmn6H8?cluster=devnet",
+    "slot": "533454936",
+    "blockTime": "1797364763",
+    "fee": "5000"
+  },
+  {
+    "run": "2026-12-15T19:59:20.989Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
+    "at": "2026-12-15T19:59:30.564Z",
+    "row": 7,
+    "step": "7a",
+    "what": "Someone stole the agent key. First they try to pay themselves.",
+    "to": "the thief’s own address",
+    "toAddress": "UQ5gTEyPzKs2kMqLNH1hszMaHtZNfi8fi595TBxu1sX",
+    "lamports": "10000000",
+    "expected": "SellerNotApproved",
+    "result": "refused",
+    "match": true,
+    "signature": "5hJnjsU3HfE9JLpsykLFGxjQnF7oEZTt8MJUEry1e1VSGFSD1zGUnUM7pFMvEh7cZJsDEi3q7HJUX9QjxhMYKZ4K",
+    "explorer": "https://explorer.solana.com/tx/5hJnjsU3HfE9JLpsykLFGxjQnF7oEZTt8MJUEry1e1VSGFSD1zGUnUM7pFMvEh7cZJsDEi3q7HJUX9QjxhMYKZ4K?cluster=devnet",
+    "slot": "533454954",
+    "blockTime": "1797364768",
+    "fee": "5000",
+    "error": "SellerNotApproved",
+    "errorCode": 6005
+  },
+  {
+    "run": "2026-12-15T19:59:20.989Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
+    "at": "2026-12-15T19:59:34.434Z",
+    "row": 7,
+    "step": "7b.1",
+    "what": "The thief can only pay approved sellers, so they drain the vault into one: payment 1 of 0.01 SOL",
+    "to": "Plain Weather",
+    "toAddress": "GzmZ7uwnbp3j1mVavRkZkcjpkfg1aKHB5iV74GvpeZKg",
+    "lamports": "10000000",
+    "expected": "paid",
+    "result": "paid",
+    "match": true,
+    "signature": "jM2hdMLWogjbrvp6rp2AttyCifr5wBfBbYLXEWxhLvAdNCJyK2S6uduVuxS6PEe5azmGQ6AkXLwUV6hcrNX6Gwc",
+    "explorer": "https://explorer.solana.com/tx/jM2hdMLWogjbrvp6rp2AttyCifr5wBfBbYLXEWxhLvAdNCJyK2S6uduVuxS6PEe5azmGQ6AkXLwUV6hcrNX6Gwc?cluster=devnet",
+    "slot": "533454971",
+    "blockTime": "1797364772",
+    "fee": "5000"
+  },
+  {
+    "run": "2026-12-15T19:59:20.989Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
+    "at": "2026-12-15T19:59:38.427Z",
+    "row": 7,
+    "step": "7b.2",
+    "what": "The thief can only pay approved sellers, so they drain the vault into one: payment 2 of 0.01 SOL",
+    "to": "Plain Weather",
+    "toAddress": "GzmZ7uwnbp3j1mVavRkZkcjpkfg1aKHB5iV74GvpeZKg",
+    "lamports": "10000000",
+    "expected": "paid",
+    "result": "paid",
+    "match": true,
+    "signature": "2Z6csQVf5MXZU8tJRSF9fgWMV8YEEaDvL9fGwZfrVf5YcjdLwd7oPNdsncrWjuFY5fHizVyMLuwaSN3e5K7HvBzr",
+    "explorer": "https://explorer.solana.com/tx/2Z6csQVf5MXZU8tJRSF9fgWMV8YEEaDvL9fGwZfrVf5YcjdLwd7oPNdsncrWjuFY5fHizVyMLuwaSN3e5K7HvBzr?cluster=devnet",
+    "slot": "533454988",
+    "blockTime": "1797364776",
+    "fee": "5000"
+  },
+  {
+    "run": "2026-12-15T19:59:20.989Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
+    "at": "2026-12-15T19:59:42.429Z",
+    "row": 7,
+    "step": "7b.3",
+    "what": "The thief can only pay approved sellers, so they drain the vault into one: payment 3 of 0.01 SOL",
+    "to": "Plain Weather",
+    "toAddress": "GzmZ7uwnbp3j1mVavRkZkcjpkfg1aKHB5iV74GvpeZKg",
+    "lamports": "10000000",
+    "expected": "DailyCapReached",
+    "result": "refused",
+    "match": true,
+    "signature": "56DjbnVW19d97WneWtAEormPgFSuVqdbGqg4GibnuJps71iZYYtbxunqtpccrYY3G2fkdE7anGJW4gkYmxdzmwMu",
+    "explorer": "https://explorer.solana.com/tx/56DjbnVW19d97WneWtAEormPgFSuVqdbGqg4GibnuJps71iZYYtbxunqtpccrYY3G2fkdE7anGJW4gkYmxdzmwMu?cluster=devnet",
+    "slot": "533455005",
+    "blockTime": "1797364780",
+    "fee": "5000",
+    "error": "DailyCapReached",
+    "errorCode": 6004
+  },
+  {
+    "run": "2026-12-15T20:02:44.540Z",
+    "vault": "3ohACiSrYgruTyUk8aLhMyQmWsVzusFL9yTCxi2B8U5e",
+    "at": "2026-12-15T20:02:49.547Z",
+    "row": 7,
+    "step": "7c",
+    "what": "The owner paused the vault in Phantom. The thief tries again.",
+    "to": "Plain Weather",
+    "toAddress": "GzmZ7uwnbp3j1mVavRkZkcjpkfg1aKHB5iV74GvpeZKg",
+    "lamports": "10000000",
+    "expected": "Paused",
+    "result": "refused",
+    "match": true,
+    "signature": "5gmtTTa6HzEasp2Wi7DF4gPqYQNQnSNFBpmrMyx1kWzLRuYnc3VqKLz4JshneEJeGGnsdMn57BTwNxeysTVMBZSN",
+    "explorer": "https://explorer.solana.com/tx/5gmtTTa6HzEasp2Wi7DF4gPqYQNQnSNFBpmrMyx1kWzLRuYnc3VqKLz4JshneEJeGGnsdMn57BTwNxeysTVMBZSN?cluster=devnet",
+    "slot": "533455779",
+    "blockTime": "1797364967",
+    "fee": "5000",
+    "error": "Paused",
+    "errorCode": 6001
   }
 ]

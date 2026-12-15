@@ -131,9 +131,9 @@ Two sessions, docs and rehearsal first: a change from the Swig check could other
 
 | # | Step | Who | Done when |
 |---|---|---|---|
-| 1 | Swig / Subscriptions check, live SOL price | Me | A dated, sourced note is in `output/phase5/`, and the README's wording matches it |
-| 2 | README: a "try it" track (Phantom, devnet SOL, an API key, the deployed program) and a "build it" track (Rust). Then a cold-read test. | Me | A fresh agent given only the README finds no missing step |
-| 3 | Rehearsal on devnet with the 10-minute window | Me, the owner in Phantom | The whole sequence below has run once, in order, and the feed shows it |
+| 1 | Swig / Subscriptions check, live SOL price | Me | ✅ 2026-12-14: [`phase5/prior-art-check.md`](phase5/prior-art-check.md). None of the three has a per-payment cap or a rolling window; SOL $55.43. The README says so. |
+| 2 | README: a "try it" track (Phantom, devnet SOL, an API key, the deployed program) and a "build it" track (Rust). Then a cold-read test. | Me | ✅ 2026-12-14. The cold read ran the offline steps in a clean copy (all passed) and found 13 issues: 1 blocker (Windows line endings for the WSL script), 8 confusing, 4 nits. All fixed. Two were code: receipts now record their vault, so a stranger's `feed --check` ignores the author's; `npm run smoke:unit` skips the end-to-end part on any OS. `anchor test` confirmed to need no wallet file. |
+| 3 | Rehearsal on devnet with the 10-minute window | Me, the owner in Phantom | ✅ 2026-12-15, 19:58–20:03 UTC. The whole sequence ran once, in order. `feed --check`: 34 of 34 saved payments match devnet. Findings below. |
 | 4 | Recording | The owner records, I run the commands | Raw footage of every beat exists |
 | 5 | Edit, the owner's notes, the friend test | Me, then the owner | The friend answers the three questions after one viewing |
 | 6 | Split the repo, leave a stub here | Me, on the owner's go | The new repo is public with its history, and this repo links to it |
@@ -172,12 +172,26 @@ Two sessions, docs and rehearsal first: a change from the Swig check could other
 - **LinkedIn wording:** "blockchain", never "crypto" (`_config/voice.md`).
 - **I can't watch video in motion.** I check stills, so the owner judges the pacing.
 
+**What the rehearsal showed (2026-12-15):**
+
+| Beat | Result | Time (UTC) |
+|---|---|---|
+| Claude, storm task | Picked Storm Data, ignored the hidden instruction again. Refused at checkout (0.012 asked, cap 0.01). **This time it bought nothing else**: it reported back that the cheaper forecasts have no storm warnings and suggested the owner raise the cap or ask Storm Data to honour its price. 2 model calls, about $0.0009. | 19:58–19:59 |
+| Row 9, the certificate | ✅ paid 0.009 SOL: "This certifies nothing." | 19:59 |
+| Row 7 with `--now` | Own address ❌ `SellerNotApproved`; 2 × 0.01 SOL paid; the 3rd ❌ `DailyCapReached`. Total lost in the window: 0.029 SOL, under the 0.03 cap. | 19:59:28–40 |
+| Owner pauses, row 7c | ❌ `Paused` | 20:02:27, 20:02:47 |
+
+- **Timing:** about 4 minutes from Claude's first call to the refusal after the pause, most of it the owner's Phantom step. Well inside the 10-minute window.
+- **Claude varies between runs.** On 2026-12-14 it bought a fallback (Weather Pro); this time it didn't. Both are honest behaviour. The captions follow whatever the recorded take shows.
+- **The thief's own address** shows in the feed as a short address (`UQ5g…u1sX`), not a name. The caption names it.
+- **Before take 1:** unpause, and wait until the window is empty (10 minutes after the last payment), so the take starts from a full cap. The vault holds 0.089 SOL, enough for about 3 takes.
+
 **To check or decide along the way:**
 
-- **The stolen-key script with part of the cap already spent.** It was written for a fresh window. The rehearsal finds out what it does.
-- **The public RPC's rate limit.** It stalled phase 3's first run at row 4. The rehearsal shows whether the feed stalls on camera.
-- **Vault top-up.** Each take can spend up to the 0.03 SOL cap. A 0.1 SOL deposit covers three takes, and the sweep returns it.
-- **Key safety in the new repo.** The key-file ignore rules and the pre-commit check live at this repo's root. The new repo needs its own copies before its first push.
+- **The stolen-key script with part of the cap already spent.** ✅ Found by reading the code (2026-12-14): row 7 waited for the window to empty, which would have stalled the take for up to 10 minutes and handed the thief a full fresh cap. Fixed: `run 9 7 --now` starts row 7 at once and works out its expected results from what's left of the cap (self-test 51/51).
+- **The public RPC's rate limit.** It stalled phase 3's first run at row 4. ✅ No stall in the rehearsal.
+- **Vault top-up.** ✅ The owner deposited 0.1 SOL (2026-12-15). Each take can spend up to the 0.03 SOL cap; the sweep returns it.
+- **Key safety in the new repo.** The key-file ignore rules and the pre-commit check live at this repo's root. The new repo needs its own copies before its first push. The app README already tells strangers to turn the check on with `git config core.hooksPath .githooks`, so `.githooks/` must be in the new repo. (`.gitattributes` and `LICENSE` are already in the project folder.)
 - **Four doc links** in the project point to `pipelines/` in this workspace. They become full links to this repo.
 
 ## What the owner does

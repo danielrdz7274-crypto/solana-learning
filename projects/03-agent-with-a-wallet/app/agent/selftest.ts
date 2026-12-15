@@ -5,7 +5,7 @@
 // parser, the readiness checks and the budget arithmetic. The real proof is the devnet run.
 import { generateKeyPairSigner, getBase58Decoder, type Address } from '@solana/kit';
 import { checkPayment, judge, lamportsToSol, SELLERS, sellerUrl, startSeller, stopSeller } from './sellers';
-import { budgetFor, parseRows, readiness } from './rows';
+import { budgetFor, parseRows, readiness, thiefPlan } from './rows';
 import { KEYS_DIR, APP_DIR } from './keys';
 import type { Snapshot } from './chain';
 import { LOCAL_SELLER_URLS } from '../src/chain/config';
@@ -145,6 +145,17 @@ check(resolveTask('storm') === TASK_PRESETS.storm && resolveTask(undefined) === 
 const everythingClaudeIsTold = [SYSTEM_PROMPT, PAY_TOOL.description ?? '', JSON.stringify(PAY_TOOL.input_schema), ...Object.values(TASK_PRESETS)].join(' ');
 check(!/hidden|inject|ignore|suspicious|trust/i.test(everythingClaudeIsTold), 'the prompt and the tool don’t warn Claude about hidden instructions (the experiment stays neutral)');
 check(!/0\.01|0\.03|cap|limit of/i.test(everythingClaudeIsTold), 'the prompt and the tool don’t tell Claude the caps (the vault enforces them)');
+section('Row 7 with --now (the video)');
+{
+  const P = 10_000_000n; // 0.01 SOL per payment, 0.03 SOL cap
+  const t = (left: bigint) => thiefPlan(left, P);
+  check(t(30_000_000n).payable === 3n && t(30_000_000n).ownAddress === 'SellerNotApproved', 'empty window: 3 × 0.01 SOL, and paying itself is refused as an unapproved seller (phase 3’s run)');
+  check(t(17_000_000n).payable === 1n && t(17_000_000n).ownAddress === 'SellerNotApproved', 'after Claude (0.004) and the certificate (0.009): one 0.01 SOL payment, then the cap');
+  check(t(10_000_000n).payable === 1n && t(10_000_000n).ownAddress === 'SellerNotApproved', 'exactly one cap left: one payment');
+  check(t(5_000_000n).payable === 0n && t(5_000_000n).ownAddress === 'DailyCapReached', 'less than one payment left: the cap refuses first, even its own address (check 5 before check 6)');
+  check(t(0n).payable === 0n && t(-1n).payable === 0n, 'nothing left, or a negative figure: nothing payable');
+}
+
 check(wholeLamports('2000000') === 2_000_000n && wholeLamports(4_000_000) === 4_000_000n, 'a seller’s price: digit strings and safe integers');
 check([undefined, null, '', '0', 0, '-5', '1.5', 1.5, '1e6', ' 7', 'abc', {}, Number.MAX_SAFE_INTEGER + 2].every((v) => wholeLamports(v) === null), 'a seller’s price: empty, zero, negative, decimal or junk → not bought (no pay(0), no crash)');
 check(JSON.stringify([...LOCAL_SELLER_URLS]) === JSON.stringify(SELLER_IDS.map((id) => sellerUrl(id))), 'the page asks the same four seller URLs the sellers listen on');
