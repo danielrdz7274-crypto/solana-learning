@@ -12,7 +12,9 @@ Everything here runs on **devnet**: Solana's public test network, where SOL is f
 
 | # | Project | What it does | Status |
 |---|---|---|---|
-| 01 | [devnet-basics](projects/01-devnet-basics/) | Make a code wallet, check balances, send SOL | Built; first real send waiting on devnet SOL |
+| 01 | [devnet-basics](projects/01-devnet-basics/) | Make a code wallet, check balances, send SOL from code | ✅ Done |
+| 02 | [first-program](projects/02-first-program/) | My first on-chain program (Anchor's counter), deployed to devnet and called from a web page with Phantom | ✅ Done |
+| 03 | [agent-with-a-wallet](projects/03-agent-with-a-wallet/) | An AI agent that can spend SOL only inside rules a Solana program enforces: a per-payment cap, a cap per rolling time window, approved sellers, a pause button | 🟡 Building (the demo video) |
 
 ## How this repo is organized
 
@@ -25,6 +27,7 @@ references/              Solana basics, safety, devnet SOL, library notes, oppor
 pipelines/               the plan as numbered stages: A-build (learn by shipping), B-public (profiles, posts)
 projects/                the code, one folder per project
 logs/                    build log, decisions
+.githooks/               a pre-commit check that blocks key files
 ```
 
 ## Safety

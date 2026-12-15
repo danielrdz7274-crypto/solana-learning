@@ -15,6 +15,7 @@ Learn to build on Solana by **shipping small things and posting each one**, so t
 4. Stage `output/` folders and `projects/` are **Layer 4 = working artifacts**. Use them as input to the next stage.
 5. Write results only to the current stage's `output/` (code goes in `projects/NN-name/`). Never edit an earlier stage's output to fix a later problem: fix the source (see the edit-source rule).
 6. When a stage step finishes: run its **Verify** checklist, update the status board in `CONTEXT.md`, and add one line to `logs/build-log.md`.
+7. **Status lives in one place: the status board in `CONTEXT.md`.** A stage contract's title carries only its mark (`✅ DONE (date)`, `🟡 IN PROGRESS`, `⬜ NOT STARTED`); a project README says only Done or Building. What happened goes in the build log, one line of about 300 characters at most; the details go in the stage's `output/`. Never write a status paragraph anywhere else: copies drift (D12).
 
 ## Non-negotiable rules
 - **Devnet only.** Mainnet (real money) only when the owner explicitly says so for a specific project.
@@ -33,7 +34,7 @@ AGENTS.md            L0  you are here
 CONTEXT.md           L1  status board + routing
 README.md                public front door
 _config/             L3  goals, constraints, voice
-references/          L3  Solana basics, safety, devnet SOL, kit cheatsheet, opportunities, ICM method
+references/          L3  Solana basics, safety, devnet SOL, kit cheatsheet, opportunities + vetting, building in public, ICM method
 pipelines/A-build/stages/0N_*/    L2 contract + L4 output: learning and building
 pipelines/B-public/stages/0N_*/   L2 contract + L4 output: profiles and posts
 projects/NN-name/    L4  code: one self-contained folder per project

@@ -1,6 +1,6 @@
 # Build plan: an agent with a wallet
 
-_Status: **approved 2026-12-10. Phase 1 done 2026-12-10. Phase 2 done 2026-12-11. Phase 3 done 2026-12-14. Phase 4 done 2026-12-14.** Spec: [spec-agent-with-a-wallet.md](spec-agent-with-a-wallet.md)._
+_Approved 2026-12-10. Each phase's state is in its own section below; the stage's status is on the board in `CONTEXT.md`. Spec: [spec-agent-with-a-wallet.md](spec-agent-with-a-wallet.md)._
 
 ## The shape of the build
 
@@ -120,12 +120,12 @@ The deploy may need 0.5–0.7 SOL, which is an estimate, so the WSL wallet is sh
 ## Phase 5: README, video, wrap-up
 
 - **README:** what it is, the "not new, not audited, devnet only" statement, the nine-row table with links, how to run it.
-- **Video:** I write the shot list. The owner records it and shows it to one person who doesn't know Solana.
+- **Video:** I write the shot list, the owner records it, I cut it.
 - **Before any post:** check in the source whether Swig and the Subscriptions program have a per-payment cap or a rolling window, and get the SOL price from a live feed.
 - **Split** the project into its own public repo, history kept. This repo links to it.
 - **Close the stage:** run A·04's Verify list, update the board and the build log, hand off to B·02 for the post.
 
-### Phase 5 in detail (planned with the owner, 2026-12-14; nothing here is built yet)
+### Phase 5 in detail (planned with the owner, 2026-12-14)
 
 Two sessions, docs and rehearsal first: a change from the Swig check could otherwise force a re-record. Steps 1–3 need the owner only for three Phantom clicks. Steps 4–7 need the owner at the keyboard.
 
@@ -135,7 +135,7 @@ Two sessions, docs and rehearsal first: a change from the Swig check could other
 | 2 | README: a "try it" track (Phantom, devnet SOL, an API key, the deployed program) and a "build it" track (Rust). Then a cold-read test. | Me | ✅ 2026-12-14. The cold read ran the offline steps in a clean copy (all passed) and found 13 issues: 1 blocker (Windows line endings for the WSL script), 8 confusing, 4 nits. All fixed. Two were code: receipts now record their vault, so a stranger's `feed --check` ignores the author's; `npm run smoke:unit` skips the end-to-end part on any OS. `anchor test` confirmed to need no wallet file. |
 | 3 | Rehearsal on devnet with the 10-minute window | Me, the owner in Phantom | ✅ 2026-12-15, 19:58–20:03 UTC. The whole sequence ran once, in order. `feed --check`: 34 of 34 saved payments match devnet. Findings below. |
 | 4 | Recording | The owner records, I run the commands | ✅ 2026-12-15, about 20:40–20:44 UTC, take 1. Every beat on camera, in order: the rules signed; Claude refused twice on the overcharge, bought nothing and reported the hidden instruction ($0.0014); the certificate paid (0.009); the thief's own address refused, 2 × 0.01 paid, the 3rd refused by the cap; the pause, and the refusal after it. `feed --check`: 42 of 42 saved payments match devnet. The vault is left paused. |
-| 5 | Edit, the owner's notes, the friend test | Me, then the owner | Edit ✅ 2026-12-15: cut 1, 63 s, square, captions only, cut with ffmpeg from take 1 and checked frame by frame against the feed and for privacy (page column only). The owner approved it. The video stays outside the repo for now. **Still to do:** the friend answers the three questions after one viewing. |
+| 5 | Edit, and the owner's notes | Me, then the owner | Cut 1, 2026-12-15: 63 s, square, captions only, cut with ffmpeg from take 1 and checked frame by frame against the feed and for privacy (page column only). Approved, then **rejected by the owner the same day**: a screen recording of a dense page, too much small text to watch. The friend test is dropped (the owner's call). **Next: cut 2, from the same take.** Cut 1's edit files are saved outside the repo, in the owner's Videos folder: the fonts are Microsoft's. |
 | 6 | Split the repo, leave a stub here | Me, on the owner's go | The new repo is public with its history, and this repo links to it |
 | 7 | Close: sweep the SOL back, revoke the API key, Verify list, board, build log, hand off to B·02 | Me | A·04's Verify list is checked off except "Posted" |
 
@@ -145,7 +145,7 @@ Two sessions, docs and rehearsal first: a change from the Swig check could other
 - **Window:** a 10-minute "day" for the recording, said on screen. The 2-minute window would refill mid-story.
 - **Format:** square, about 60 seconds, captions only, no music.
 - **Who does what:** the owner records only the owner page, in a narrow browser window, and does the Phantom clicks. I run every command from the session and edit with `ffmpeg` (installed, checked 2026-12-14). The owner uses no video editor.
-- **The one viewer:** a friend of the owner's. Three questions afterwards: who held the money, what stopped the AI, what got through.
+- **The one viewer:** a friend of the owner's. Three questions afterwards: who held the money, what stopped the AI, what got through. _Dropped by the owner on 2026-12-15._
 - **License:** MIT, for the new repo. Neither repo has one today, so nobody may legally reuse the code.
 - **The new repo:** `agent-with-a-wallet`. I create it with the GitHub command line (signed in, checked 2026-12-14) when the owner says go. The code moves out of this repo; `projects/03-agent-with-a-wallet/` keeps a stub README that links to it.
 

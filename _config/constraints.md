@@ -15,7 +15,7 @@
 - Side project: small weekly steps. Each step should end in something runnable, loggable or postable.
 
 ## Code
-- One self-contained folder per project: `projects/NN-name/` with its own `package.json` and `README.md`.
+- One self-contained folder per project: `projects/NN-name/` with its own `package.json` and `README.md`. A project ready for strangers can move to its own public repo; its folder here keeps a stub README that links to it (D11).
 - Node.js 24 on Windows. Path A first: apps in JavaScript that talk to Solana. Rust programs come in A·03.
 - `@solana/kit` changes between major versions: check the installed type definitions before using a function. See `references/kit-cheatsheet.md`.
 

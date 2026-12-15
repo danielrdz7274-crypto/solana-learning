@@ -1,4 +1,4 @@
-# B·02 — Posts · Status: 🟡 IN PROGRESS (first post live on X, 2026-12-07)
+# B·02 — Posts · Status: 🟡 IN PROGRESS
 
 ## Purpose
 One post per milestone worth sharing. Each post is a receipt that links back to the repo.

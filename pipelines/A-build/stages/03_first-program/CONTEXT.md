@@ -1,4 +1,4 @@
-# A·03 — First program · Status: ✅ DONE (2026-12-08: deployed to devnet and called from a web app with Phantom)
+# A·03 — First program · Status: ✅ DONE (2026-12-08)
 
 ## Purpose
 Write your own on-chain program (the "vending machine"), deploy it on devnet and call it from JavaScript.

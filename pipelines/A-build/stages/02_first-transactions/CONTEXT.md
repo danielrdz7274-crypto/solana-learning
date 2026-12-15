@@ -1,4 +1,4 @@
-# A·02 — First transactions · Status: 🟡 IN PROGRESS (first real send done 2026-12-07; post pending)
+# A·02 — First transactions · Status: 🟡 IN PROGRESS
 
 ## Purpose
 Talk to Solana from code: make a wallet, read a balance, send SOL, and prove it on Explorer.
