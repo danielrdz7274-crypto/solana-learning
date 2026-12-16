@@ -14,7 +14,7 @@ Everything here runs on **devnet**: Solana's public test network, where SOL is f
 |---|---|---|---|
 | 01 | [devnet-basics](projects/01-devnet-basics/) | Make a code wallet, check balances, send SOL from code | ✅ Done |
 | 02 | [first-program](projects/02-first-program/) | My first on-chain program (Anchor's counter), deployed to devnet and called from a web page with Phantom | ✅ Done |
-| 03 | [agent-with-a-wallet](projects/03-agent-with-a-wallet/) | An AI agent that can spend SOL only inside rules a Solana program enforces: a per-payment cap, a cap per rolling time window, approved sellers, a pause button | 🟡 Building (the demo video) |
+| 03 | [agent-with-a-wallet](https://github.com/danielrdz7274-crypto/agent-with-a-wallet) (its own repo) | An AI agent that can spend SOL only inside rules a Solana program enforces: a per-payment cap, a cap per rolling time window, approved sellers, a pause button | ✅ Done |
 
 ## How this repo is organized
 

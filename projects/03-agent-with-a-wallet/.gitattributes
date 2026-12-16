@@ -1,9 +1,0 @@
-# Store text with LF line endings, so a Windows clone doesn't hand WSL a script with
-# CRLF endings (bash would fail with "bash\r: No such file").
-* text=auto eol=lf
-*.sh text eol=lf
-*.png binary
-*.jpg binary
-*.gif binary
-*.mp4 binary
-*.pdf binary
